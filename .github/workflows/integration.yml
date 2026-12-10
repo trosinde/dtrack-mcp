@@ -1,0 +1,72 @@
+name: Integration
+
+# Level 3: dtrack-mcp over stdio against a real Dependency-Track 5.x, nightly and on demand.
+# The server is not started here: set the repository secrets DTRACKMCP_REAL_URL and DTRACKMCP_REAL_KEY
+# (a read-only API key: VIEW_PORTFOLIO, VIEW_VULNERABILITY, VIEW_POLICY_VIOLATION) to a test instance the
+# runner can reach. Without them the job is skipped. RealServerTests only read; they never write an analysis.
+# The simulator end-to-end tests run in ci.yml on every push.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      vulnerability:
+        description: 'Vulnerability ID that exists on the test instance'
+        required: false
+        default: 'CVE-2021-44228'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+
+jobs:
+  real-server:
+    name: Dependency-Track (real server)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DTRACKMCP_REAL_URL: ${{ secrets.DTRACKMCP_REAL_URL }}
+      DTRACKMCP_REAL_KEY: ${{ secrets.DTRACKMCP_REAL_KEY }}
+      DTRACKMCP_REAL_VULN: ${{ github.event.inputs.vulnerability || 'CVE-2021-44228' }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DTRACKMCP_REAL_URL" ] || [ -z "$DTRACKMCP_REAL_KEY" ]; then
+            echo "No test instance configured (secrets DTRACKMCP_REAL_URL, DTRACKMCP_REAL_KEY) – skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.run == 'true'
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.config.outputs.run == 'true'
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        if: steps.config.outputs.run == 'true'
+        run: dotnet build DTrackMcp.sln -c Release
+
+      - name: Integration tests against Dependency-Track
+        if: steps.config.outputs.run == 'true'
+        run: >-
+          dotnet run --project tests/DTrackMcp.IntegrationTests -c Release --no-build --
+          -class DTrackMcp.IntegrationTests.RealServerTests -failSkips
+          -result-trx TestResults/integration.trx
+
+      - name: Upload test results
+        if: always() && steps.config.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration
+          path: TestResults/
+          if-no-files-found: warn

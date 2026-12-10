@@ -12,6 +12,12 @@
 //   docs/manual/images/wizard-2-products.png    Setup wizard, step 2: products (Lab Secret hidden)
 //   docs/manual/images/wizard-3-clients.png     Setup wizard, step 3: MCP clients
 //   docs/manual/images/wizard-4-done.png        Setup wizard, step 4: done
+//   docs/assets/hero.png                        README: copy of overview.png
+//   docs/assets/feature-products.png            README: copy of wizard-2-products.png
+//   docs/assets/feature-permissions.png         README: Tools & permissions with the read approval window in front
+//   docs/assets/feature-triage.png              README: copy of approval-copy.png
+//   docs/assets/feature-clients.png             README: copy of clients.png
+//   docs/assets/feature-log.png                 README: copy of log.png
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -29,7 +35,7 @@ namespace DTrackMcp.Screenshots;
 
 /// <summary>
 /// Renders the real Manager views with placeholder data (see <see cref="Fixture"/>) to PNG files:
-/// docs/manual/images/*.png for the manual and docs/assets/hero.png for the README (list at the top of this file).
+/// docs/manual/images/*.png for the manual and docs/assets/*.png for the README (list at the top of this file).
 /// Usage: Screenshots.exe [repository root]. Exit code 1 when a view fails to render, 2 when the root is wrong.
 /// </summary>
 public static class Program
@@ -145,8 +151,9 @@ public static class Program
         }
 
         string Manual(string name) => Path.Combine(manual, name);
+        string Asset(string name) => Path.Combine(assets, name);
 
-        await Page("overview", null, null, Manual("overview.png"), Path.Combine(assets, "hero.png"));
+        await Page("overview", null, null, Manual("overview.png"), Asset("hero.png"));
 
         // Connections: PROD after a successful connection test (version, key expiry, portfolio access, rights).
         await Page("connections", fx.ProdId, async () =>
@@ -156,7 +163,7 @@ public static class Program
         }, Manual("connections.png"));
 
         // Tools & permissions: PROD with Atlas, Alpha, Beta and the placeholder parent of Gamma 2.0 opened.
-        await Page("tools", fx.ProdId, async () =>
+        async Task OpenTree()
         {
             await WaitAsync(() => vm.Permissions.Rows.Count > 0 && vm.Permissions.Find("Atlas") is not null, "permission tree");
             foreach (var project in new[] { FakeDTrack.Atlas, FakeDTrack.Alpha, FakeDTrack.Beta, FakeDTrack.Nova })
@@ -166,9 +173,11 @@ public static class Program
                     row.IsExpanded = true;
                 }
             }
-        }, Manual("permissions.png"));
+        }
 
-        await Page("log", null, null, Manual("log.png"));
+        await Page("tools", fx.ProdId, OpenTree, Manual("permissions.png"));
+
+        await Page("log", null, null, Manual("log.png"), Asset("feature-log.png"));
         await Page("log", null, async () =>
         {
             vm.Log.Refresh();
@@ -178,7 +187,7 @@ public static class Program
             // A host event may refresh the list and drop the selection.
             vm.Log.SelectedRow ??= vm.Log.Rows.First(r => r.JobId == "j-3f7a9c21");
         }, Manual("log-job.png"));
-        await Page("clients", null, null, Manual("clients.png"));
+        await Page("clients", null, null, Manual("clients.png"), Asset("feature-clients.png"));
 
         // Approval windows: the pending read from the pipe (Findings Ask on Atlas / Beta) and a copy on TEST.
         var request = fx.Context.Host.PendingApprovals.First();
@@ -192,7 +201,14 @@ public static class Program
         await SettleAsync();
         var copyToast = (FrameworkElement)copyApproval.Content;
         HidePaths(copyToast, fx.Profile);
-        Save(Render(copyToast, null), Manual("approval-copy.png"));
+        var copyPng = Render(copyToast, null);
+        Save(copyPng, Manual("approval-copy.png"));
+        Save(copyPng, Asset("feature-triage.png"));
+
+        // Tools & permissions with the read approval window in front: the README picture for "you decide".
+        await Page("tools", fx.ProdId, OpenTree);
+        Save(Render(host, (readToast, new Point(host.ActualWidth - readToast.ActualWidth - 24, host.ActualHeight - readToast.ActualHeight - 24))),
+            Asset("feature-permissions.png"));
 
         // Tray menu and the read approval side by side.
         vm.RefreshTray();
@@ -233,7 +249,7 @@ public static class Program
             {
                 secret.Visible = false;
             }
-        }, Manual("wizard-2-products.png"));
+        }, Manual("wizard-2-products.png"), Asset("feature-products.png"));
 
         await Shot(async () =>
         {

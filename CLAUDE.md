@@ -38,10 +38,10 @@ workflows and process: trosinde/AzDO-mcp and trosinde/SonarQube-mcp.
 | `tests/DTrackMcp.IntegrationTests` | the real `dtrack-mcp` process over stdio against the simulator; `RealServerTests` against a real Dependency-Track |
 | `build/` | `Build-Release.ps1` (publish, sign, Velopack, zip, checksums), `Build-Manual.ps1` + `ManualBuilder` (manual PDF), `Test-ReleaseSignatures.ps1`, `Setup-Repository.ps1`, licence check |
 | `tools/Screenshots` | renders the real Manager views with placeholder data for the manual (Windows) |
-| `docs/manual/` | user manual (English) |
+| `docs/manual/` | user manual (English): `index.md` and the chapters `NN-*.md` (PDF via `ManualBuilder`), pictures in `images/` |
 | `openspec/` | specs and changes (spec-driven); read before changing behaviour |
 | `docs/konzept/` | the concept (German) |
-| `docs/developer.md` | build, tests, data layout |
+| `docs/development.md` | architecture, build, tests, manual, screenshots, release |
 
 ## Commands
 

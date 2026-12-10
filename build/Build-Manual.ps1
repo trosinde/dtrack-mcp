@@ -4,7 +4,7 @@
   Builds the DTrack MCP Manager user manual as PDF (OpenSpec change add-windows-packaging): docs/manual/*.md -> HTML (build/ManualBuilder) -> PDF (headless Microsoft Edge).
 
 .DESCRIPTION
-  1. dotnet run build/ManualBuilder: README.md + the chapters it links -> one standalone HTML for A4 printing
+  1. dotnet run build/ManualBuilder: index.md + chapters NN-*.md (in number order) -> one standalone HTML for A4 printing
      (title page, table of contents, page break per chapter, images embedded, missing screenshots as placeholders).
   2. msedge --headless --print-to-pdf: HTML -> PDF, with a temporary Edge profile (does not touch the user's profile
      and works while Edge is open).

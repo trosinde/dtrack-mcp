@@ -4,6 +4,10 @@ The tools are building blocks for three use cases: find affected products, see w
 release, and assess findings. The AI combines them itself. Every answer starts with a one-line summary,
 followed by compact JSON, and names the hierarchy path of each project, e.g. “Atlas / Alpha / Alpha 3.2”.
 
+## Basics
+
+Which tools the AI gets depends on the modes (see [Permissions and approvals](06-permissions-and-approvals.md)): a tool blocked everywhere is not offered at all. Every tool description the AI receives ends with its group, e.g. “[Findings]”.
+
 Common parameters:
 
 | Parameter | Meaning |
@@ -161,7 +165,7 @@ Parameters: `vulnerability` and `project` (both required).
 ## Triage write
 
 These two tools change Dependency-Track. They are **Blocked** until you switch **Triage write** on for a
-product with **Ask** or **Allowed** (see [permissions](permissions.md#writing)), and the key needs
+product with **Ask** or **Allowed** (see [Permissions and approvals](06-permissions-and-approvals.md#writing)), and the key needs
 `VULNERABILITY_ANALYSIS_UPDATE`. The AI uses them only when you ask for it.
 
 Allowed values, checked before anything is sent:
@@ -271,3 +275,16 @@ Dependency-Track. Both are always allowed.
 - Only `dtrack_set_analysis` and `dtrack_copy_analysis` write to Dependency-Track; dry runs and all other
   tools read only.
 - At most 4 requests run in parallel per connection; one retry on 429/503.
+
+The limits can be changed in `config.json` (see [Reference](11-reference.md#limits-config-file)).
+
+## Example questions
+
+| Use case | Question |
+|---|---|
+| Affected products | “Which products and releases contain CVE-2021-44228?” |
+| Affected products | “Which projects contain log4j-core 2.14.1?” |
+| Open in a release | “What is open in Alpha 3.2?” |
+| Compare releases | “What is new in Alpha 3.2 compared to 3.1?” |
+| Assess | “How was CVE-2021-44832 assessed in other releases? Copy it to the open ones as a dry run.” |
+| Assess | “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.” |

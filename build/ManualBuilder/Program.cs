@@ -9,7 +9,7 @@ using Markdig.Syntax.Inlines;
 
 // ManualBuilder --input <docs/manual> --output <file.html> [--version <x.y.z>] [--date <dd.MM.yyyy>]
 //
-// Joins README.md (title page, everything before the chapter table) and the chapters it links, in that order, into one standalone HTML
+// Joins index.md (title page, everything before "## Contents") and the chapters NN-*.md, in file name order, into one standalone HTML
 // for A4 printing: generated table of contents, page break per chapter, images embedded as data URIs, missing
 // screenshots as visible placeholders, links between chapters rewritten to anchors inside the document.
 // Exit code 0 = written, 1 = error, 2 = wrong usage.
@@ -53,33 +53,27 @@ public static partial class Program
 
     public static BuildResult Build(string inputDir, string version, string date)
     {
-        var index = Path.Combine(inputDir, "README.md");
+        var index = Path.Combine(inputDir, "index.md");
         if (!File.Exists(index))
         {
             throw new FileNotFoundException($"{index} is missing.");
         }
 
-        // Chapters: the local *.md files README.md links to, in the order of the links (the chapter table).
+        // Chapters: the files NN-name.md (01-overview.md, 02-requirements.md, …), ordered by their number.
         var indexText = File.ReadAllText(index);
-        var chapters = ChapterLink().Matches(indexText)
-            .Select(m => m.Groups[1].Value)
-            .Distinct(StringComparer.Ordinal)
-            .Select(name => Path.Combine(inputDir, name))
+        var chapters = Directory.EnumerateFiles(inputDir, "*.md")
+            .Where(f => ChapterFile().IsMatch(Path.GetFileName(f)))
+            .OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal)
             .ToList();
         if (chapters.Count == 0)
         {
-            throw new InvalidDataException($"README.md in {inputDir} links no chapter (name.md).");
-        }
-
-        foreach (var file in chapters.Where(f => !File.Exists(f)))
-        {
-            throw new FileNotFoundException($"Chapter {Path.GetFileName(file)} is linked in README.md but missing.");
+            throw new InvalidDataException($"No chapters (NN-name.md) in {inputDir}.");
         }
 
         var images = new ImageEmbedder(inputDir);
 
-        // Title page: README.md up to the chapter table (the table of contents for reading on GitHub).
-        var cut = Regex.Match(indexText, @"^\|\s*Chapter\s*\|", RegexOptions.Multiline);
+        // Title page: index.md up to "## Contents" (the Markdown table of contents is for reading on GitHub).
+        var cut = Regex.Match(indexText, @"^##\s+Contents\s*$", RegexOptions.Multiline);
         var titleMarkdown = cut.Success ? indexText[..cut.Index] : indexText;
         var titleHtml = images.Embed(Markdown.ToHtml(titleMarkdown, Pipeline));
         var title = Regex.Match(titleMarkdown, @"^#\s+(.+)$", RegexOptions.Multiline) is { Success: true } t ? t.Groups[1].Value.Trim() : "Manual";
@@ -117,7 +111,7 @@ public static partial class Program
 
     /// <summary>
     /// Makes ids unique across chapters ("x" → "slug--x") and rewrites links: "#x" → "#slug--x",
-    /// "tools.md#x" → "#tools--x", "tools.md" → "#tools".
+    /// "07-tools.md#x" → "#07-tools--x", "07-tools.md" → "#07-tools".
     /// </summary>
     public static string RewriteAnchors(string html, string slug)
     {
@@ -186,8 +180,8 @@ public static partial class Program
         return (input, output, version ?? "–", date ?? DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     }
 
-    [GeneratedRegex(@"\]\(([a-z0-9-]+\.md)\)")]
-    private static partial Regex ChapterLink();
+    [GeneratedRegex(@"^\d{2}-[a-z0-9-]+\.md$")]
+    private static partial Regex ChapterFile();
 
     [GeneratedRegex(@"(\s)id=""([^""]+)""")]
     private static partial Regex IdAttribute();
@@ -195,7 +189,7 @@ public static partial class Program
     [GeneratedRegex(@"href=""([^""]*)""")]
     private static partial Regex HrefAttribute();
 
-    [GeneratedRegex(@"^([a-z0-9-]+)\.md(?:#(.+))?$")]
+    [GeneratedRegex(@"^(\d{2}-[a-z0-9-]+|index)\.md(?:#(.+))?$")]
     private static partial Regex LocalChapterLink();
 
     private const string Template = """

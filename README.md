@@ -22,11 +22,11 @@ and release what the assistant may read, write or only do after your approval. F
 
 ### Connected in a minute
 
-You enter the server URL and an API key, the connection test shows the Dependency-Track version and the effective
-rights of the key, and the wizard reads your product tree as Dependency-Track holds it. You tick the products the AI
-may see; everything else stays hidden.
+You enter the server URL and an API key, the wizard finds all products the key can see and shows per tool group what
+the AI may read and write there. You choose the products to set up and the mode per tool group; everything else stays
+hidden.
 
-<img src="docs/assets/feature-products.png" width="720" alt="Setup wizard, step Products: the top-level products of the connection with ticks; Lab Secret is unticked and therefore hidden from the AI">
+<img src="docs/assets/feature-discovery.png" width="720" alt="Product discovery: the products found with the rights of the API key per tool group (Search, Findings, Policies, Triage read, Triage write) and the choice of which products to set up; Lab Secret is unticked and Nova is a placeholder the key cannot see">
 
 ### You decide what the AI may do
 
@@ -86,8 +86,9 @@ log4j-core 2.14.1?” · “Copy the assessment of CVE-2021-44832 from Alpha 3.1
    [newest release](https://github.com/trosinde/dtrack-mcp/releases/latest) and start it with a double-click. No admin
    prompt appears; the Manager then starts in the notification area of the taskbar and opens the setup wizard.
 3. **Add a connection** – enter the server URL of the Dependency-Track API server (e.g.
-   `https://dtrack.example.local`) and the API key, test the connection and choose the products the AI may see.
-4. **Connect your assistant** – in the wizard or on the page “Clients”, add the server to your assistant with one
+   `https://dtrack.example.local`) and the API key, test the connection and choose the products the AI may see and
+   the mode per tool group.
+4. **Connect your assistant** – on the page “Clients”, add the server to your assistant with one
    click and restart it.
 5. **Test** – ask your assistant: “List the Dependency-Track connections.”
 

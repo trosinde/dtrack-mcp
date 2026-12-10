@@ -103,6 +103,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                                     <Button Style="{StaticResource BtnPrimary}" Content="Save" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
                                     <Button Style="{StaticResource Btn}" Content="Test connection" Command="{Binding TestCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Btn}" Content="Discover products" Command="{Binding DiscoverCommand}" Margin="0,0,8,0" />
                                     <Button Style="{StaticResource Btn}" Content="Product tree …" Command="{Binding ShowTreeCommand}" Margin="0,0,8,0" />
                                     <Button Style="{StaticResource BtnDanger}" Content="Remove" Command="{Binding RemoveCommand}" />
                                 </StackPanel>

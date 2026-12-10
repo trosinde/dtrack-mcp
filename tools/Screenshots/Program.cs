@@ -8,12 +8,12 @@
 //   docs/manual/images/tray.png                 Tray menu beside the read approval window
 //   docs/manual/images/approval-read.png        Approval window of a read (Findings set to Ask on Atlas / Beta)
 //   docs/manual/images/approval-copy.png        Approval window of dtrack_copy_analysis (Alpha 3.1 → Alpha 3.2, Alpha 3.0 skipped)
-//   docs/manual/images/wizard-1-connection.png  Setup wizard, step 1: connection test passed
-//   docs/manual/images/wizard-2-products.png    Setup wizard, step 2: products (Lab Secret hidden)
-//   docs/manual/images/wizard-3-clients.png     Setup wizard, step 3: MCP clients
-//   docs/manual/images/wizard-4-done.png        Setup wizard, step 4: done
+//   docs/manual/images/wizard-1-connection.png  Setup wizard, step Connection: connection test passed (QA)
+//   docs/manual/images/wizard-2-products.png    Setup wizard, step Products: discovery table, (Nova) placeholder, Lab Secret unticked
+//   docs/manual/images/wizard-3-product.png     Setup wizard, step Product 1 of 1 · Atlas: mode per tool group, Triage write = Ask
+//   docs/manual/images/wizard-4-summary.png     Setup wizard, step Summary
 //   docs/assets/hero.png                        README: copy of overview.png
-//   docs/assets/feature-products.png            README: copy of wizard-2-products.png
+//   docs/assets/feature-discovery.png           README: copy of wizard-2-products.png
 //   docs/assets/feature-permissions.png         README: Tools & permissions with the read approval window in front
 //   docs/assets/feature-triage.png              README: copy of approval-copy.png
 //   docs/assets/feature-clients.png             README: copy of clients.png
@@ -221,15 +221,13 @@ public static class Program
         readApproval.Close();
         menu.Close();
 
-        // Setup wizard last: it adds TEST again, so the stored TEST is removed first.
-        fx.Context.Connections.Remove("TEST");
-        fx.Context.Hierarchy.Forget(fx.TestId);
+        // Setup wizard last: it adds the connection QA (answers like PROD, so Nova is a placeholder row).
         var wizard = vm.Wizard;
         await Page("wizard", null, async () =>
         {
             await SettleAsync();
-            wizard.Url = Fixture.TestUrl;
-            wizard.Name = "TEST";
+            wizard.Url = Fixture.QaUrl;
+            wizard.Name = "QA";
             wizard.Expires = DateTime.Today.AddDays(180);
             if (Find<PasswordBox>(host) is { } keyBox)
             {
@@ -244,24 +242,28 @@ public static class Program
         await Shot(async () =>
         {
             wizard.NextCommand.Execute(null);
-            await WaitAsync(() => wizard.IsProjectsStep && wizard.Projects.Count > 0, "wizard products");
-            if (wizard.Projects.FirstOrDefault(p => p.Key == FakeDTrack.Secret) is { } secret)
+            await WaitAsync(() => wizard.IsProductsStep && wizard.Rows.Count > 0, "wizard products");
+            if (wizard.Rows.FirstOrDefault(r => r.Key == FakeDTrack.Secret) is { } secret)
             {
-                secret.Visible = false;
+                secret.IsSelected = false;
             }
-        }, Manual("wizard-2-products.png"), Asset("feature-products.png"));
+        }, Manual("wizard-2-products.png"), Asset("feature-discovery.png"));
 
         await Shot(async () =>
         {
             wizard.NextCommand.Execute(null);
-            await WaitAsync(() => wizard.IsClientsStep, "wizard clients");
-        }, Manual("wizard-3-clients.png"));
+            await WaitAsync(() => wizard.IsProductStep, "wizard product");
+            if (wizard.CurrentSetup?.Groups.FirstOrDefault(g => g.Group == DTrackMcp.Core.ToolGroup.TriageWrite) is { } write)
+            {
+                write.IsAsk = true;
+            }
+        }, Manual("wizard-3-product.png"));
 
         await Shot(async () =>
         {
-            wizard.NextCommand.Execute(null);
-            await WaitAsync(() => wizard.IsDoneStep, "wizard done");
-        }, Manual("wizard-4-done.png"));
+            wizard.SkipRestCommand.Execute(null);
+            await WaitAsync(() => wizard.IsSummaryStep, "wizard summary");
+        }, Manual("wizard-4-summary.png"));
 
         window.Close();
     }

@@ -51,6 +51,7 @@ public sealed class ConnectionsViewModel : ObservableObject
         ReplaceKeyCommand = new RelayCommand(() => ReplacingKey = true, () => _original is not null);
         TestCommand = new AsyncCommand(TestAsync, () => _original is not null, ex => _ctx.Dialogs.Error("Connection test", ex.Message));
         ShowTreeCommand = new RelayCommand(() => _ctx.Navigate("tools", _original?.Id), () => _original is not null);
+        DiscoverCommand = new RelayCommand(Discover, () => _original is not null);
         Reload();
     }
 
@@ -72,6 +73,9 @@ public sealed class ConnectionsViewModel : ObservableObject
 
     /// <summary>Opens "Tools &amp; permissions" for this connection (product tree).</summary>
     public RelayCommand ShowTreeCommand { get; }
+
+    /// <summary>"Discover products": the setup wizard for this connection, starting at the products.</summary>
+    public RelayCommand DiscoverCommand { get; }
 
     public string KeyNoteText => KeyNote;
 
@@ -206,7 +210,7 @@ public sealed class ConnectionsViewModel : ObservableObject
         IsDirty = false;
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(KeyPlaceholder));
-        foreach (var c in new[] { SaveCommand, RemoveCommand, ReplaceKeyCommand, ShowTreeCommand })
+        foreach (var c in new[] { SaveCommand, RemoveCommand, ReplaceKeyCommand, ShowTreeCommand, DiscoverCommand })
         {
             c.RaiseCanExecuteChanged();
         }
@@ -276,6 +280,14 @@ public sealed class ConnectionsViewModel : ObservableObject
         DtPermissions.VulnerabilityAnalysisUpdate => "Triage write (still limited by mode)",
         _ => "",
     };
+
+    private void Discover()
+    {
+        if (_original is { } i)
+        {
+            _ctx.Navigate("wizard", i.Id);
+        }
+    }
 
     private async Task TestAsync()
     {

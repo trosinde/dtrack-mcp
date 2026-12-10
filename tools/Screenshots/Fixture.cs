@@ -37,6 +37,9 @@ internal sealed class Fixture : IAsyncDisposable
 
     public const string ProdUrl = "https://dtrack.example.local";
     public const string TestUrl = "https://dtrack-test.example.local";
+
+    /// <summary>Server added in the setup wizard pictures: answers like PROD (Nova not visible, so one placeholder row).</summary>
+    public const string QaUrl = "https://dtrack-qa.example.local";
     public const string ProdVersion = "5.2.3";
     public const string TestVersion = "5.1.2";
 
@@ -379,7 +382,7 @@ internal sealed class Fixture : IAsyncDisposable
 
     /// <summary>
     /// Dependency-Track REST answers for <see cref="ConnectionTester"/> (GET only): api/version,
-    /// api/v1/team/self (the key's permissions) and api/v1/project. PROD sees <c>prodVisible</c>, TEST everything.
+    /// api/v1/team/self (the key's permissions) and api/v1/project. PROD and QA (setup wizard) see <c>prodVisible</c>, TEST everything.
     /// Same answers as DtHttp in the unit tests (tests/DTrackMcp.Tests/ManagerSupport.cs).
     /// </summary>
     private sealed class DtHttp(FakeDTrack dt, IReadOnlyList<DtProject> prodVisible) : HttpMessageHandler

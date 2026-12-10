@@ -1074,110 +1074,300 @@ public class LogViewModelTests
 public class SetupWizardTests
 {
     private const string NewKey = "odt_WIZARDfake0123456789abcdef";
+    private const string NewUrl = "https://dtrack-test.example.local";
+
+    private static SetupWizardViewModel NewWizard(ManagerHarness m)
+    {
+        var w = new SetupWizardViewModel(m.Ctx);
+        w.StartNew();
+        w.Url = NewUrl;
+        w.ApiKey = NewKey;
+        return w;
+    }
+
+    private static async Task<SetupWizardViewModel> AtProducts(ManagerHarness m)
+    {
+        var w = NewWizard(m);
+        await w.TestCommand.ExecuteAsync();
+        w.NextCommand.Execute(null);
+        return w;
+    }
 
     [Fact]
-    public async Task Next_needs_a_passed_test_then_saves_connection_key_hidden_products_and_tree()
+    public async Task Next_needs_a_passed_test()
     {
         await using var m = new ManagerHarness();
-        var vm = new SetupWizardViewModel(m.Ctx, new ClientsViewModel(m.Ctx));
-        vm.StartNew();
-        Assert.Equal("Step 1 of 4 · Connection", vm.StepText);
-        vm.Url = "https://dtrack-test.example.local";
-        Assert.Equal("DTRACK-TEST", vm.Name);
-        vm.ApiKey = NewKey;
-        Assert.False(vm.NextCommand.CanExecute(null));
+        var w = new SetupWizardViewModel(m.Ctx);
+        w.StartNew();
+        Assert.Equal("Set up a new connection", w.Title);
+        Assert.Equal(["Connection", "Products", "Summary"], w.Steps.Select(s => s.Title));
+        Assert.True(w.Steps[0].IsCurrent);
+        w.Url = NewUrl;
+        Assert.Equal("DTRACK-TEST", w.Name);
+        w.ApiKey = NewKey;
+        Assert.True(w.IsConnectionStep);
+        Assert.False(w.CanGoNext);
 
-        await vm.TestCommand.ExecuteAsync();
-        Assert.True(vm.TestPassed, vm.TestText);
-        Assert.Equal("Connection test passed · Dependency-Track 5.2.3 · 6 releases visible", vm.TestText);
-        Assert.Equal(DtPermissions.Shown, vm.Rights.Select(r => r.Permission));
-        Assert.All(vm.Rights, r => Assert.Equal("yes", r.Granted.Text));
-        Assert.All(m.Http.Requests, r => Assert.StartsWith("https://dtrack-test.example.local/", r.Url, StringComparison.Ordinal));
+        await w.TestCommand.ExecuteAsync();
+        Assert.True(w.TestPassed, w.TestText);
+        Assert.True(w.CanGoNext);
+        Assert.Equal("Connection test passed · Dependency-Track 5.2.3 · 6 releases visible", w.TestText);
+        Assert.Equal(DtPermissions.Shown, w.Rights.Select(r => r.Permission));
+        Assert.All(w.Rights, r => Assert.Equal("yes", r.Granted.Text));
+        Assert.All(m.Http.Requests, r => Assert.StartsWith(NewUrl + "/", r.Url, StringComparison.Ordinal));
         Assert.Null(m.H.Store.Find("DTRACK-TEST"));
 
-        vm.NextCommand.Execute(null);
-        Assert.True(vm.IsProjectsStep);
-        Assert.Equal(["Atlas", "Lab Secret 1.0", "Nova"], vm.Projects.Select(p => p.Name));
-        Assert.Equal(["4 releases", "1 release", "1 release"], vm.Projects.Select(p => p.Detail));
-        Assert.Equal(FakeDTrack.Nova, vm.Projects[2].Key);
-        Assert.StartsWith("3 of 3 products visible", vm.ProjectsSummary);
-
-        vm.Projects[2].Visible = false;
-        Assert.StartsWith("2 of 3 products visible", vm.ProjectsSummary);
-        vm.NextCommand.Execute(null);
-        Assert.True(vm.IsClientsStep);
-
-        var saved = m.H.Store.Find("DTRACK-TEST")!;
-        Assert.Equal([FakeDTrack.Nova], saved.HiddenProjects);
-        Assert.Equal(NewKey, m.H.Store.GetApiKey(saved));
-        Assert.Equal("", vm.ApiKey);
-        Assert.False(saved.IsDefault);
-        Assert.Equal("5.2.3", saved.Detected!.Version);
-        Assert.Equal(FakeDTrack.AllRights, saved.Rights!.Permissions);
-        Assert.Equal(10, m.Ctx.Hierarchy.Applied(saved.Id)!.Projects.Count);
-
-        vm.NextCommand.Execute(null);
-        Assert.True(vm.IsDoneStep);
-        Assert.Contains("DTRACK-TEST is ready", vm.DoneText);
-        Assert.Contains("CVE-2021-44228", vm.DoneText);
-        vm.NextCommand.Execute(null);
-        Assert.Equal(("overview", null), m.Navigations[^1]);
-    }
-
-    [Fact]
-    public async Task Filter_narrows_products_and_none_only_unticks_those()
-    {
-        await using var m = new ManagerHarness();
-        var vm = new SetupWizardViewModel(m.Ctx, new ClientsViewModel(m.Ctx));
-        vm.StartNew();
-        vm.Url = "https://dtrack-test.example.local";
-        vm.ApiKey = NewKey;
-        await vm.TestCommand.ExecuteAsync();
-        vm.NextCommand.Execute(null);
-
-        vm.Filter = "nov";
-        Assert.Equal("Nova", Assert.Single(vm.FilteredProjects).Name);
-        vm.NoneCommand.Execute(null);
-        vm.Filter = "";
-        Assert.Equal([true, true, false], vm.Projects.Select(p => p.Visible));
-        vm.AllCommand.Execute(null);
-        Assert.All(vm.Projects, p => Assert.True(p.Visible));
-    }
-
-    [Fact]
-    public async Task Parent_the_key_cannot_see_is_offered_as_placeholder()
-    {
-        await using var m = new ManagerHarness();
-        m.H.DT.Visible = m.H.DT.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Atlas).ToHashSet();
-        m.Http = DtHttp.For(m.H.DT);
-        var vm = new SetupWizardViewModel(m.Ctx, new ClientsViewModel(m.Ctx));
-        vm.StartNew();
-        vm.Url = "https://dtrack-test.example.local";
-        vm.ApiKey = NewKey;
-        await vm.TestCommand.ExecuteAsync();
-        vm.NextCommand.Execute(null);
-
-        var placeholder = vm.Projects.Single(p => p.Key == FakeDTrack.Atlas);
-        Assert.Equal("parent not visible · 4 releases", placeholder.Detail);
+        w.ApiKey = NewKey + "x";
+        Assert.False(w.CanGoNext);
+        Assert.False(w.NextCommand.CanExecute(null));
     }
 
     [Fact]
     public async Task Duplicate_name_and_missing_key_are_refused_before_testing()
     {
         await using var m = new ManagerHarness();
-        var vm = new SetupWizardViewModel(m.Ctx, new ClientsViewModel(m.Ctx));
-        vm.StartNew();
-        vm.Url = Fake.Url;
-        vm.Name = "prod";
-        await vm.TestCommand.ExecuteAsync();
-        Assert.Equal(("Enter the API key.", StatusLevel.Error), (vm.TestText, vm.TestLevel));
+        var w = new SetupWizardViewModel(m.Ctx);
+        w.StartNew();
+        w.Url = Fake.Url;
+        w.Name = "prod";
+        await w.TestCommand.ExecuteAsync();
+        Assert.Equal(("Enter the API key.", StatusLevel.Error), (w.TestText, w.TestLevel));
 
-        vm.ApiKey = "x";
-        await vm.TestCommand.ExecuteAsync();
-        Assert.Equal(StatusLevel.Error, vm.TestLevel);
-        Assert.Contains("already exists", vm.TestText);
+        w.ApiKey = "x";
+        await w.TestCommand.ExecuteAsync();
+        Assert.Equal(StatusLevel.Error, w.TestLevel);
+        Assert.Contains("already exists", w.TestText);
         Assert.Empty(m.Http.Requests);
-        Assert.False(vm.NextCommand.CanExecute(null));
+        Assert.False(w.NextCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Products_step_shows_the_discovery_table()
+    {
+        await using var m = new ManagerHarness();
+        var w = await AtProducts(m);
+
+        Assert.True(w.IsProductsStep);
+        Assert.Equal("Select products", w.StepTitle);
+        Assert.Equal("dtrack-test.example.local · 3 products, 6 releases visible to this API key · rights checked 12:00", w.DiscoverySummary);
+        Assert.Equal(["Atlas", "Lab Secret 1.0", "Nova"], w.Rows.Select(r => r.Name));
+        Assert.Equal(["4 releases", "1 release", "1 release"], w.Rows.Select(r => r.Detail));
+        Assert.All(w.Rows, r => Assert.True(r.IsSelected));
+        Assert.All(w.Rows, r => Assert.Equal("new", r.Status.Text));
+        Assert.Equal(["Search", "Findings", "Policies", "Triage read", "Triage write"], w.Rows[0].Rights.Select(r => r.Title));
+        Assert.All(w.Rows[0].Rights, r => Assert.Equal("yes", r.Pill.Text));
+        Assert.Equal(["All products (3)", "New only (3)", "Already set up (0)"], w.Filters.Select(f => f.Text));
+        Assert.Equal(SetupWizardViewModel.DefaultsHint, w.DefaultsHintText);
+        Assert.Contains("VULNERABILITY_ANALYSIS_UPDATE", w.RightsFootnoteText);
+
+        foreach (var r in w.Rows)
+        {
+            r.IsSelected = false;
+        }
+
+        Assert.Equal("Continue to summary", w.NextText);
+        w.SelectAllCommand.Execute(null);
+        Assert.Equal(3, w.SelectedCount);
+        Assert.Equal("Next", w.NextText);
+    }
+
+    [Fact]
+    public async Task Parent_the_key_cannot_see_is_a_placeholder_row_that_cannot_be_selected()
+    {
+        await using var m = new ManagerHarness();
+        m.H.DT.Visible = m.H.DT.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Atlas).ToHashSet();
+        m.Http = DtHttp.For(m.H.DT);
+        var w = await AtProducts(m);
+
+        var placeholder = w.Rows.Single(r => r.Key == FakeDTrack.Atlas);
+        // The test server does not report the parent name: the tree names it "(not visible)".
+        Assert.Equal(("(not visible)", "not visible · placeholder"), (placeholder.Name, placeholder.Detail));
+        Assert.False(placeholder.CanSelect);
+        Assert.False(placeholder.IsSelected);
+        placeholder.IsSelected = true;
+        Assert.False(placeholder.IsSelected);
+        Assert.All(placeholder.Rights, r => Assert.Equal("n/a", r.Pill.Text));
+
+        w.NextCommand.Execute(null);
+        Assert.DoesNotContain(w.Setups, s => s.Key == FakeDTrack.Atlas);
+        w.SkipRestCommand.Execute(null);
+        w.ApplyCommand.Execute(null);
+        Assert.Empty(m.H.Store.Find("DTRACK-TEST")!.HiddenProjects);
+    }
+
+    [Fact]
+    public async Task Full_run_sets_up_selected_products_with_per_product_modes()
+    {
+        await using var m = new ManagerHarness();
+        var w = await AtProducts(m);
+        w.Rows.Single(r => r.Key == FakeDTrack.Nova).IsSelected = false;
+        Assert.Equal(2, w.SelectedCount);
+
+        w.NextCommand.Execute(null);
+        Assert.True(w.IsProductStep);
+        Assert.Equal("Product 1 of 2 · Atlas", w.StepTitle);
+        Assert.Equal(["Connection", "Products", "Atlas", "Lab Secret 1.0", "Summary"], w.Steps.Select(s => s.Title));
+        var atlas = w.CurrentSetup!;
+        Assert.Equal(GroupRights.Groups, atlas.Groups.Select(g => g.Group));
+        Assert.All(atlas.Groups.Where(g => g.Group != ToolGroup.TriageWrite), g => Assert.True(g.IsAllowed));
+        var write = atlas.Groups.Single(g => g.Group == ToolGroup.TriageWrite);
+        Assert.True(write.IsBlocked);
+        Assert.False(write.IsLocked);
+        write.IsAsk = true;
+        Assert.Equal("Triage write: Ask", atlas.ModesSummary);
+
+        w.NextCommand.Execute(null);
+        Assert.Equal("Product 2 of 2 · Lab Secret 1.0", w.StepTitle);
+        Assert.Equal("Default", w.CurrentSetup!.ModesSummary);
+
+        w.NextCommand.Execute(null);
+        Assert.True(w.IsSummaryStep);
+        Assert.Equal("Apply (2 products)", w.ApplyText);
+        Assert.Equal("Nova", w.HiddenText);
+        Assert.Equal("1 mode changed", w.ChangedModesText);
+        Assert.Equal("DTRACK-TEST · https://dtrack-test.example.local", w.ConnectionText);
+        Assert.Null(m.H.Store.Find("DTRACK-TEST"));
+
+        w.ApplyCommand.Execute(null);
+        var saved = m.H.Store.Find("DTRACK-TEST")!;
+        Assert.Equal([FakeDTrack.Nova], saved.HiddenProjects);
+        Assert.Equal(NewKey, m.H.Store.GetApiKey(saved));
+        Assert.Equal("", w.ApiKey);
+        Assert.False(saved.IsDefault);
+        Assert.Equal("5.2.3", saved.Detected!.Version);
+        Assert.Equal(FakeDTrack.AllRights, saved.Rights!.Permissions);
+        Assert.Equal(10, m.Ctx.Hierarchy.Applied(saved.Id)!.Projects.Count);
+
+        // Only the changed mode was stored, on the product node, labelled with its path.
+        var s = m.H.Permissions.Get();
+        var modes = s.Projects[PermissionSettings.ProjectKey(saved.Id, FakeDTrack.Atlas)];
+        Assert.Equal(new Dictionary<ToolGroup, PermissionMode> { [ToolGroup.TriageWrite] = PermissionMode.Ask }, modes.Groups);
+        Assert.Equal("Atlas", modes.Label);
+        Assert.False(s.Projects.ContainsKey(PermissionSettings.ProjectKey(saved.Id, FakeDTrack.Secret)));
+        Assert.Equal(("connections", saved.Id), m.Navigations[^1]);
+        Assert.Contains(m.Dialogs.Messages, x => x.StartsWith("info: 2 product(s) set up for “DTRACK-TEST”", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Key_without_a_right_locks_the_group_with_the_reason()
+    {
+        await using var m = new ManagerHarness();
+        m.Http = DtHttp.For(m.H.DT, permissions: ["VIEW_PORTFOLIO", "VIEW_VULNERABILITY"]);
+        var w = await AtProducts(m);
+        Assert.Equal(["yes", "yes", "no", "yes", "no"], w.Rows[0].Rights.Select(r => r.Pill.Text));
+
+        w.NextCommand.Execute(null);
+        var policies = w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Policies);
+        Assert.Equal("key lacks VIEW_POLICY_VIOLATION", policies.LockReason);
+        Assert.True(policies.IsBlocked);
+        policies.IsAllowed = true;
+        Assert.True(policies.IsBlocked);
+        Assert.False(policies.IsChanged);
+        Assert.Equal("key lacks VULNERABILITY_ANALYSIS_UPDATE", w.CurrentSetup.Groups.Single(g => g.Group == ToolGroup.TriageWrite).LockReason);
+        Assert.Null(w.CurrentSetup.Groups.Single(g => g.Group == ToolGroup.Findings).LockReason);
+    }
+
+    [Fact]
+    public async Task Back_keeps_choices()
+    {
+        await using var m = new ManagerHarness();
+        var w = await AtProducts(m);
+        w.NextCommand.Execute(null);
+        w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Findings).IsAsk = true;
+        w.NextCommand.Execute(null);
+        w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Search).IsBlocked = true;
+        w.BackCommand.Execute(null);
+        Assert.True(w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Findings).IsAsk);
+        w.BackCommand.Execute(null);
+        Assert.True(w.IsProductsStep);
+        w.NextCommand.Execute(null);
+        Assert.True(w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Findings).IsAsk);
+        w.NextCommand.Execute(null);
+        Assert.True(w.CurrentSetup!.Groups.Single(g => g.Group == ToolGroup.Search).IsBlocked);
+        w.BackCommand.Execute(null);
+        w.BackCommand.Execute(null);
+        w.BackCommand.Execute(null);
+        Assert.True(w.IsConnectionStep);
+        Assert.True(w.TestPassed);
+    }
+
+    [Fact]
+    public async Task Skip_the_rest_keeps_defaults_that_follow_later_global_changes()
+    {
+        await using var m = new ManagerHarness();
+        var w = await AtProducts(m);
+        w.NextCommand.Execute(null);
+        w.SkipRestCommand.Execute(null);
+        Assert.True(w.IsSummaryStep);
+        Assert.Equal("Apply (3 products)", w.ApplyText);
+        Assert.Equal("none", w.HiddenText);
+        w.ApplyCommand.Execute(null);
+
+        var saved = m.H.Store.Find("DTRACK-TEST")!;
+        Assert.Empty(m.H.Permissions.Get().ProjectsOf(saved.Id));
+        m.H.Permissions.Update(s => s.Groups[ToolGroup.Findings] = PermissionMode.Ask);
+        var chain = ProjectScope.From(m.Ctx.Hierarchy.TreeOf(saved.Id), FakeDTrack.Atlas).Chain;
+        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.ResolveGroup(m.H.Permissions.Get(), ToolGroup.Findings, saved.Id, chain).Mode);
+    }
+
+    [Fact]
+    public async Task Existing_connection_starts_at_products_and_marks_configured()
+    {
+        await using var m = new ManagerHarness(configure: c => c.HiddenProjects = [FakeDTrack.Secret]);
+        var prod = m.H.Store.Find("PROD")!;
+        var w = new SetupWizardViewModel(m.Ctx);
+        await w.StartForConnectionAsync(prod.Id);
+
+        Assert.True(w.IsProductsStep);
+        Assert.Equal("Discover products · PROD", w.Title);
+        Assert.DoesNotContain(w.Steps, s => s.Title == "Connection");
+        Assert.False(w.CanGoBack);
+        var atlas = w.Rows.Single(r => r.Key == FakeDTrack.Atlas);
+        Assert.True(atlas.IsConfigured);
+        Assert.False(atlas.CanSelect);
+        Assert.Equal("already set up", atlas.Status.Text);
+        var secret = w.Rows.Single(r => r.Key == FakeDTrack.Secret);
+        Assert.Equal(("new", true), (secret.Status.Text, secret.IsSelected));
+        Assert.Equal(["All products (3)", "New only (1)", "Already set up (2)"], w.Filters.Select(f => f.Text));
+        w.Filter = SetupWizardViewModel.FilterNew;
+        Assert.Equal(["Lab Secret 1.0"], w.FilteredRows.Select(r => r.Name));
+        w.Filter = SetupWizardViewModel.FilterConfigured;
+        Assert.Equal(["Atlas", "Nova"], w.FilteredRows.Select(r => r.Name));
+
+        w.NextCommand.Execute(null);
+        Assert.Equal("Product 1 of 1 · Lab Secret 1.0", w.StepTitle);
+        w.NextCommand.Execute(null);
+        w.ApplyCommand.Execute(null);
+
+        var saved = m.H.Store.Find("PROD")!;
+        Assert.Empty(saved.HiddenProjects);
+        Assert.Equal(Fake.ApiKey, m.H.Store.GetApiKey(saved));
+        Assert.Equal(("connections", prod.Id), m.Navigations[^1]);
+    }
+
+    [Fact]
+    public async Task Discover_products_on_connections_opens_the_wizard_for_that_connection()
+    {
+        await using var m = new ManagerHarness();
+        var main = new MainViewModel(m.Ctx);
+        var prod = m.H.Store.Find("PROD")!;
+        main.Navigate("connections", prod.Id);
+        Assert.True(main.Connections.DiscoverCommand.CanExecute(null));
+
+        main.Connections.DiscoverCommand.Execute(null);
+        Assert.Same(main.Wizard, main.Page);
+        Assert.Equal("connections", main.Current.Key);
+        Assert.Equal("Discover products · PROD", main.Wizard.Title);
+        for (var i = 0; i < 50 && main.Wizard.IsBusy; i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(main.Wizard.IsProductsStep);
+        Assert.Equal(3, main.Wizard.Rows.Count);
+
+        main.Wizard.CancelCommand.Execute(null);
+        Assert.Same(main.Connections, main.Page);
     }
 }
 

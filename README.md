@@ -47,13 +47,14 @@ Dependency-Track.
 
 <img src="docs/assets/feature-triage.png" width="720" alt="Approval window of dtrack_copy_analysis: copy ‹not affected› from Alpha 3.1 to Alpha 3.2 with source, comment added, new assessment and the target with state before and after; Alpha 3.0 skipped">
 
-### One click for your assistant
+### Your assistant sets itself up
 
-The page “Clients” adds the server to Claude Code, Claude Desktop or VS Code/Copilot with one click and gives you the
-snippet for OpenCode in WSL – without editing JSON by hand and without an API key in any client configuration.
-Alternatively you copy a ready prompt, and the assistant sets up the server itself.
+The page “Clients” gives you a ready setup prompt for Claude Code, OpenCode (WSL), Claude Desktop and VS Code/Copilot.
+Paste it into the assistant, and it adds the server to its own configuration – with a backup of the file and without
+touching anything else. No API key and no server URL ever go into a client configuration. If you prefer, the card
+also has the `claude mcp add` command, “Write to config” or the JSON entry to copy.
 
-<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot, their setup status and the server program path">
+<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot: the setup prompt, where to paste it, the config entry and the setup status">
 
 ### Every call in the log
 

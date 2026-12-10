@@ -86,10 +86,10 @@ When you close the window, the Manager keeps running in the notification area. I
 
 | Icon | Meaning |
 |---|---|
-| Accent-coloured (indigo) tile | All connections OK |
+| Violet hexagon with three dots | All connections OK |
 | Yellow dot | An approval is waiting or an API key expires soon |
 | Red dot | A connection is unreachable or its API key was rejected |
-| Grey tile with pause bars | All server instances stopped – every tool call is rejected |
+| Grey hexagon with pause bars | All server instances stopped – every tool call is rejected |
 
 A click opens the menu, a double-click opens the Manager. The menu shows the connections with their state, **Open manager**, **Show open approval (N)**, **Stop all server instances** / **Resume all server instances**, **Start with Windows** and **Exit**. “Start with Windows” writes only your user's `Run` key and starts the Manager minimised to the tray. The setup turns it on; uninstalling removes it.
 

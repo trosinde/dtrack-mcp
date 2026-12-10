@@ -12,7 +12,7 @@ DTrack MCP Manager SHALL run as a single instance per user in the notification a
 - **THEN** a value is written under HKCU `…\Run` and nothing outside the user profile
 
 ### Requirement: Tray status
-The tray icon MUST show the accent-coloured tile while running, add a yellow dot when an approval waits or a key expires soon, add a red dot when a connection is not usable, and turn grey with pause bars when the server instances are stopped.
+The tray icon MUST show the violet hexagon logo (`#6B3FD4`, not a square tile, so it is told apart from the SonarQube MCP Manager) while running, add a yellow dot when an approval waits or a key expires soon, add a red dot when a connection is not usable, and turn grey with pause bars when the server instances are stopped.
 
 #### Scenario: Approval waiting
 - **WHEN** a server asks for approval

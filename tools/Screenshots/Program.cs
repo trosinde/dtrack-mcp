@@ -6,8 +6,8 @@
 //   docs/manual/images/log-job.png              Activity log, write job of dtrack_copy_analysis (1 done, 1 skipped)
 //   docs/manual/images/clients.png              Clients
 //   docs/manual/images/tray.png                 Tray menu beside the read approval window
-//   docs/manual/images/approval-read.png        Approval window of a read (Findings set to Ask on Balances / XSR)
-//   docs/manual/images/approval-copy.png        Approval window of dtrack_copy_analysis (XPR 3.1 → XPR 3.2, XPR 3.0 skipped)
+//   docs/manual/images/approval-read.png        Approval window of a read (Findings set to Ask on Atlas / Beta)
+//   docs/manual/images/approval-copy.png        Approval window of dtrack_copy_analysis (Alpha 3.1 → Alpha 3.2, Alpha 3.0 skipped)
 //   docs/manual/images/wizard-1-connection.png  Setup wizard, step 1: connection test passed
 //   docs/manual/images/wizard-2-products.png    Setup wizard, step 2: products (Lab Secret hidden)
 //   docs/manual/images/wizard-3-clients.png     Setup wizard, step 3: MCP clients
@@ -155,11 +155,11 @@ public static class Program
             await WaitAsync(() => vm.Connections.TestLevel == StatusLevel.Ok && vm.Connections.Rights.Count > 0, "connection test result");
         }, Manual("connections.png"));
 
-        // Tools & permissions: PROD with Balances, XPR, XSR and the placeholder parent of Rainin 2.0 opened.
+        // Tools & permissions: PROD with Atlas, Alpha, Beta and the placeholder parent of Gamma 2.0 opened.
         await Page("tools", fx.ProdId, async () =>
         {
-            await WaitAsync(() => vm.Permissions.Rows.Count > 0 && vm.Permissions.Find("Balances") is not null, "permission tree");
-            foreach (var project in new[] { FakeDTrack.Balances, FakeDTrack.Xpr, FakeDTrack.Xsr, FakeDTrack.Pipettes })
+            await WaitAsync(() => vm.Permissions.Rows.Count > 0 && vm.Permissions.Find("Atlas") is not null, "permission tree");
+            foreach (var project in new[] { FakeDTrack.Atlas, FakeDTrack.Alpha, FakeDTrack.Beta, FakeDTrack.Nova })
             {
                 if (vm.Permissions.Find(project) is { HasChildren: true } row)
                 {
@@ -180,7 +180,7 @@ public static class Program
         }, Manual("log-job.png"));
         await Page("clients", null, null, Manual("clients.png"));
 
-        // Approval windows: the pending read from the pipe (Findings Ask on Balances / XSR) and a copy on TEST.
+        // Approval windows: the pending read from the pipe (Findings Ask on Atlas / Beta) and a copy on TEST.
         var request = fx.Context.Host.PendingApprovals.First();
         var readApproval = Approval(new ApprovalViewModel(request, fx.Context.SafePermissions(), fx.ProdId));
         await SettleAsync();

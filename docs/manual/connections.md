@@ -47,7 +47,7 @@ never printed and cannot be shown again, only replaced.
 | `dtrack-mcp connection remove <name>` | Removes the connection, its API key and its product tree. |
 
 `<url>` is the base URL of the Dependency-Track **API server** (not the frontend), e.g.
-`https://dtrack.example.local`. `<project>` is a path (`"Balances / XPR"`), `"name version"` or a UUID; run
+`https://dtrack.example.local`. `<project>` is a path (`"Atlas / Alpha"`), `"name version"` or a UUID; run
 `connection test` first so the product tree is known.
 
 Example:
@@ -55,7 +55,7 @@ Example:
 ```powershell
 dtrack-mcp.exe connection add DTRACK https://dtrack.example.local --expires 2027-06-30
 dtrack-mcp.exe connection test DTRACK
-dtrack-mcp.exe connection write DTRACK "Balances / XPR" ask
+dtrack-mcp.exe connection write DTRACK "Atlas / Alpha" ask
 ```
 
 ```text
@@ -74,7 +74,7 @@ Hierarchy applied: 9 new, 0 moved, 0 removed
 Projects in Dependency-Track form a hierarchy: **nodes** are parent projects (e.g. product family →
 product), **leaves** are the projects without children that hold the SBOM and the findings (e.g. a release).
 The server reads every project the key can see and rebuilds this tree as it is; every answer names the
-path, e.g. “Balances / XPR / XPR 3.2”.
+path, e.g. “Atlas / Alpha / Alpha 3.2”.
 
 - If the key sees a leaf but not its parent, the parent appears grey as a placeholder “(not visible)” so the
   path stays right. A placeholder has no rights of its own; it only passes settings down.

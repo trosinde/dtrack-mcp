@@ -82,9 +82,9 @@ dotnet run --project tests/DTrackMcp.IntegrationTests -- -class DTrackMcp.Integr
 ### Simulator
 
 `tests/DTrackSimulator` is an ASP.NET Minimal API that answers the REST endpoints the server uses, with a
-sample portfolio: Balances / XPR (3.0, 3.1, 3.2), Balances / XSR 1.0, Pipettes / Rainin 2.0 and
+sample portfolio: Atlas / Alpha (3.0, 3.1, 3.2), Atlas / Beta 1.0, Nova / Gamma 2.0 and
 Lab Secret 1.0. Log4Shell is listed as CVE-2021-44228 in some releases and only as GHSA-jfh8-c2jp-5v3q in
-Rainin 2.0, to test alias search. Variants via `SimulatorOptions`: version (5.x, or 4.x to test the
+Gamma 2.0, to test alias search. Variants via `SimulatorOptions`: version (5.x, or 4.x to test the
 refusal), API keys (team with all rights, read only, service account with portfolio access control,
 expired), server page cap, generated bulk projects, a deprecated endpoint, latency. Faults on demand
 (`Faults.Enqueue` in process, or `POST /_sim/faults`): 401, 403, 404, 429 with Retry-After, 503, slow

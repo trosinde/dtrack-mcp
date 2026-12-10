@@ -9,8 +9,8 @@ Der Server gibt einem LLM die Werkzeuge, um CVEs in Dependency-Track über alle 
 | Use Case | Beispielfrage an die KI |
 |---|---|
 | 1 Betroffene Produkte finden | «Welche Produkte und Releases enthalten CVE-2024-1234?» |
-| 2 Schwachstellen pro Produkt oder Release | «Welche offenen kritischen Lücken hat XPR 3.2, und was ist seit 3.1 neu?» |
-| 3 CVEs bewerten | «Setze CVE-2024-1234 in XPR 3.2 auf ‹not affected›, Code nicht erreichbar, und übernimm das für alle 3.x-Versionen.» |
+| 2 Schwachstellen pro Produkt oder Release | «Welche offenen kritischen Lücken hat Alpha 3.2, und was ist seit 3.1 neu?» |
+| 3 CVEs bewerten | «Setze CVE-2024-1234 in Alpha 3.2 auf ‹not affected›, Code nicht erreichbar, und übernimm das für alle 3.x-Versionen.» |
 
 Der einzige Schreibzugriff sind Bewertungen von Findings. Die Projektstruktur in Dependency-Track ist gegeben; der Server liest sie nur. Nicht enthalten: SBOM-Upload, Projekte anlegen, verschieben oder löschen, Policies und Benachrichtigungen verwalten, Schwachstellen-Datenbank pflegen.
 
@@ -46,7 +46,7 @@ Der Server liest beim Verbinden alle Projekte, die der API-Key sehen darf, baut 
 - **Sichtbarkeit:** Sieht der Key ein Leaf, aber nicht dessen Eltern-Knoten, erscheint der Knoten grau als Platzhalter, damit der Pfad stimmt; ein Platzhalter hat keine eigenen Rechte, nur vererbte Einstellungen. Die Portfolio-Zugriffskontrolle ist aktiv, der Key sieht also nur einen Ausschnitt der Produkte. Welcher das ist, legt Dependency-Track über die Team-Zuordnung fest; der Manager kann das nur weiter einschränken, nie erweitern.
 - **Aktualisierung:** beim Verbindungstest und per «Rescan» im Manager; Unterschiede (neu, verschoben, gelöscht) zeigt der Manager vor «Apply».
 - **Im Baum sichtbar pro Knoten:** Modus je Tool-Gruppe, effektive Rechte und Anzahl Leaves; geerbte Werte blass.
-- **Für die KI:** Jedes Ergebnis nennt den Hierarchie-Pfad, z. B. «Balances / XPR / XPR 3.2»; Abfragen können auf einen Knoten eingeschränkt werden und gelten dann für alle Leaves darunter.
+- **Für die KI:** Jedes Ergebnis nennt den Hierarchie-Pfad, z. B. «Atlas / Alpha / Alpha 3.2»; Abfragen können auf einen Knoten eingeschränkt werden und gelten dann für alle Leaves darunter.
 
 ## Tool-Gruppen und Tools
 
@@ -148,7 +148,7 @@ n/a und ? schränken nicht ein, Dependency-Track entscheidet beim Aufruf. Hat di
 **Freigabe-Ablauf**
 
 - Server und Manager sprechen über eine Named Pipe mit der SID im Namen, Zugriff nur für den aktuellen Benutzer; kein Netzwerk-Port.
-- Bei Ask schickt der Server Client, Tool, Verbindung, Projekte und eine Zusammenfassung, z. B. «Claude Code wants to set ‹not affected› for CVE-2024-1234 in 5 versions of XPR», darunter pro Finding Version, Komponente und alt → neu je Feld. Kommentar- und Detailtext erscheinen nur im Fenster, nie im Protokoll.
+- Bei Ask schickt der Server Client, Tool, Verbindung, Projekte und eine Zusammenfassung, z. B. «Claude Code wants to set ‹not affected› for CVE-2024-1234 in 5 versions of Alpha», darunter pro Finding Version, Komponente und alt → neu je Feld. Kommentar- und Detailtext erscheinen nur im Fenster, nie im Protokoll.
 - Allow führt aus, Deny liefert «Denied by the user».
 - Jede Server-Instanz meldet sich beim Manager an (Client, PID, Start, letzter Aufruf); Stop, Resume und Restart im Manager wirken auf alle Instanzen.
 

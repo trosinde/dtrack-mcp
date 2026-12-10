@@ -3,7 +3,7 @@
 ## Why
 
 AI agents need to research, read and assess vulnerabilities in Dependency-Track across all products – which
-products and releases contain CVE-2024-1234, what is open in XPR 3.2, and set or copy assessments – without
+products and releases contain CVE-2024-1234, what is open in Alpha 3.2, and set or copy assessments – without
 walking the project list themselves and without silently missing products because v5 pages its answers.
 The server follows the stack, deployment and permission model of the other own MCP servers (AzDO, SonarQube,
 Polarion): one self-contained `dtrack-mcp.exe` over stdio, API keys protected with DPAPI, permissions per tool

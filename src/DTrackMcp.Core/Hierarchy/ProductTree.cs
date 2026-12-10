@@ -11,12 +11,17 @@ public sealed record ProjectNode(
     bool Active = true,
     bool IsPlaceholder = false)
 {
-    /// <summary>Path element: name plus version ("XPR 3.2"), or the name alone.</summary>
+    /// <summary>Path element: name plus version ("Alpha 3.2"), or the name alone.</summary>
     public string Label => string.IsNullOrWhiteSpace(Version) ? Name : $"{Name} {Version}";
 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
     public DateTimeOffset? LastBomImport { get; init; }
+
+    /// <summary>Name and version of the parent as the project list reports them, also when the key cannot open the parent.</summary>
+    public string? ParentName { get; init; }
+
+    public string? ParentVersion { get; init; }
 }
 
 /// <summary>
@@ -47,7 +52,7 @@ public sealed class ProductTree
         {
             if (p.ParentUuid is { } parent && !_byUuid.ContainsKey(parent))
             {
-                _byUuid[parent] = new ProjectNode(parent, "(not visible)", null, null, IsPlaceholder: true);
+                _byUuid[parent] = new ProjectNode(parent, p.ParentName ?? "(not visible)", p.ParentName is null ? null : p.ParentVersion, null, IsPlaceholder: true);
             }
         }
 
@@ -95,7 +100,7 @@ public sealed class ProductTree
         return chain;
     }
 
-    /// <summary>"Balances / XPR / XPR 3.2".</summary>
+    /// <summary>"Atlas / Alpha / Alpha 3.2".</summary>
     public string PathOf(string uuid)
     {
         var chain = Chain(uuid);
@@ -137,7 +142,7 @@ public sealed class ProductTree
     public IReadOnlyList<ProjectNode> Leaves() => _byUuid.Values.Where(IsLeaf).Order(Comparer<ProjectNode>.Create(Compare)).ToList();
 
     /// <summary>
-    /// Finds projects by a reference the AI gives: a UUID, a path ("XPR / XPR 3.2", a trailing part is
+    /// Finds projects by a reference the AI gives: a UUID, a path ("Alpha / Alpha 3.2", a trailing part is
     /// enough), "name version" or a name. Exact matches first; an ambiguous reference returns all candidates.
     /// </summary>
     public IReadOnlyList<ProjectNode> Match(string reference)

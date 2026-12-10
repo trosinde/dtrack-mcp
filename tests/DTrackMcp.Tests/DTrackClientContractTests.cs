@@ -75,8 +75,8 @@ public sealed class DTrackClientContractTests
     public async Task Paging_v2_follows_page_tokens()
     {
         var fake = new FakeHttp()
-            .On("page_token=t2", "{\"items\":[{\"uuid\":\"c2\",\"name\":\"log4j-core\",\"version\":\"2.17.1\",\"project\":{\"uuid\":\"p2\",\"name\":\"XPR\",\"version\":\"3.2\"}}],\"total\":2}")
-            .On("api/v2/components", "{\"items\":[{\"uuid\":\"c1\",\"name\":\"log4j-core\",\"version\":\"2.14.1\",\"project\":{\"uuid\":\"p1\",\"name\":\"XPR\",\"version\":\"3.1\"}}],\"next_page_token\":\"t2\",\"total\":2}");
+            .On("page_token=t2", "{\"items\":[{\"uuid\":\"c2\",\"name\":\"log4j-core\",\"version\":\"2.17.1\",\"project\":{\"uuid\":\"p2\",\"name\":\"Alpha\",\"version\":\"3.2\"}}],\"total\":2}")
+            .On("api/v2/components", "{\"items\":[{\"uuid\":\"c1\",\"name\":\"log4j-core\",\"version\":\"2.14.1\",\"project\":{\"uuid\":\"p1\",\"name\":\"Alpha\",\"version\":\"3.1\"}}],\"next_page_token\":\"t2\",\"total\":2}");
         var hits = await Client(fake).Client.FindComponentsAsync("log4j-core", null, null, Ct);
         Assert.Equal(["p1", "p2"], hits.Select(h => h.ProjectUuid));
         Assert.Contains("name_contains=log4j-core", fake.Requests[0].Url);
@@ -94,7 +94,7 @@ public sealed class DTrackClientContractTests
         Assert.Equal(["api/v1/finding/project/p1", "api/v1/finding/project/p1"], seen);
 
         // The session warns once per endpoint, whatever the project.
-        Assert.Equal(DTrackSessionFactory.DeprecationKey($"api/v1/finding/project/{FakeDTrack.Xpr31}"), DTrackSessionFactory.DeprecationKey($"api/v1/finding/project/{FakeDTrack.Xpr32}"));
+        Assert.Equal(DTrackSessionFactory.DeprecationKey($"api/v1/finding/project/{FakeDTrack.Alpha31}"), DTrackSessionFactory.DeprecationKey($"api/v1/finding/project/{FakeDTrack.Alpha32}"));
     }
 
     [Fact]

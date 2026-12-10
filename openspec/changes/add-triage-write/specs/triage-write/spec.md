@@ -58,12 +58,12 @@ Each target SHALL carry the stamp from `dtrack_get_analysis` (per finding in `fi
 `dtrack_copy_analysis` SHALL take `vulnerability`, `source` (a leaf), optional `component`, and either `targets` (leaves) or `node` (all leaves under it, the source left out), and look the vulnerability up in each target under its aliases too. The source MUST have an analysis other than NOT_SET.
 
 #### Scenario: Copy to a node
-- **WHEN** NOT_AFFECTED is copied from "XPR 3.2" to node "XPR" and "XPR 3.1" is already EXPLOITABLE
-- **THEN** the open targets are written and "XPR 3.1" is skipped with "already assessed"
+- **WHEN** NOT_AFFECTED is copied from "Alpha 3.2" to node "Alpha" and "Alpha 3.1" is already EXPLOITABLE
+- **THEN** the open targets are written and "Alpha 3.1" is skipped with "already assessed"
 
 #### Scenario: Overwrite
 - **WHEN** the same copy runs with `overwrite` true
-- **THEN** "XPR 3.1" is written as well
+- **THEN** "Alpha 3.1" is written as well
 
 #### Scenario: Neither targets nor node
 - **WHEN** neither `targets` nor `node` is given

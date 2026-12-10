@@ -79,9 +79,9 @@ public sealed class ServerProtocolTests : IAsyncDisposable
     public async Task Call_tool_uses_client_name_from_initialize()
     {
         await Initialize();
-        var call = await Request("tools/call", new JsonObject { ["name"] = "dtrack_get_findings", ["arguments"] = new JsonObject { ["project"] = "XPR 3.2" } });
+        var call = await Request("tools/call", new JsonObject { ["name"] = "dtrack_get_findings", ["arguments"] = new JsonObject { ["project"] = "Alpha 3.2" } });
         Assert.NotEqual(true, call["result"]!["isError"]?.GetValue<bool>());
-        Assert.StartsWith("Balances / XPR / XPR 3.2:", call["result"]!["content"]![0]!["text"]!.GetValue<string>());
+        Assert.StartsWith("Atlas / Alpha / Alpha 3.2:", call["result"]!["content"]![0]!["text"]!.GetValue<string>());
         Assert.Equal("Claude Code", _h.Records().Single().Client);
     }
 

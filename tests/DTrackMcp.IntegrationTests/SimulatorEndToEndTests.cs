@@ -132,12 +132,12 @@ public sealed class SimulatorEndToEndTests
 
         var component = await mcp.CallAsync("dtrack_find_component", Args(("name", "log4j-core"), ("version", "2.14.1")));
         AssertOk(component);
-        // XPR 3.0 is inactive (activeOnly default true).
-        Assert.Equal(["Balances / XPR / XPR 3.1", "Lab Secret 1.0"], Items(component, "hits").Select(h => Str(h, "path")));
+        // Alpha 3.0 is inactive (activeOnly default true).
+        Assert.Equal(["Atlas / Alpha / Alpha 3.1", "Lab Secret 1.0"], Items(component, "hits").Select(h => Str(h, "path")));
 
-        var versions = await mcp.CallAsync("dtrack_get_project_versions", Args(("project", "XPR")));
+        var versions = await mcp.CallAsync("dtrack_get_project_versions", Args(("project", "Alpha")));
         AssertOk(versions);
-        Assert.Equal("XPR: 3 versions (2 active), newest first.", versions.Summary);
+        Assert.Equal("Alpha: 3 versions (2 active), newest first.", versions.Summary);
         Assert.Equal(["3.2", "3.1", "3.0"], Items(versions, "versions").Select(v => Str(v, "version")));
 
         var hierarchy = await mcp.CallAsync("dtrack_get_hierarchy");
@@ -145,40 +145,40 @@ public sealed class SimulatorEndToEndTests
         Assert.Equal("6 leaves under 3 roots on SIM.", hierarchy.Summary);
         Assert.DoesNotContain("placeholder", hierarchy.Text);
 
-        var findings = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Balances / XPR / XPR 3.2")));
+        var findings = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Atlas / Alpha / Alpha 3.2")));
         AssertOk(findings);
-        Assert.Equal("Balances / XPR / XPR 3.2: 2 findings (1 high, 1 medium).", findings.Summary);
+        Assert.Equal("Atlas / Alpha / Alpha 3.2: 2 findings (1 high, 1 medium).", findings.Summary);
         Assert.Equal(["CVE-2022-42003", "CVE-2021-44832"], Items(findings, "findings").Select(f => Str(f, "vulnerability")));
 
-        var open = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Balances / XPR"), ("state", Arr("open"))));
+        var open = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Atlas / Alpha"), ("state", Arr("open"))));
         AssertOk(open);
-        Assert.StartsWith("Balances / XPR (3 leaves): 4 findings", open.Summary);
+        Assert.StartsWith("Atlas / Alpha (3 leaves): 4 findings", open.Summary);
         Assert.All(Items(open, "findings"), f => Assert.Contains(Str(f, "state"), new[] { "NOT_SET", "IN_TRIAGE" }));
 
-        var violations = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "Balances / XPR")));
+        var violations = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "Atlas / Alpha")));
         AssertOk(violations);
-        Assert.Equal("Balances / XPR (3 leaves): 2 violations (1 FAIL, 1 WARN).", violations.Summary);
+        Assert.Equal("Atlas / Alpha (3 leaves): 2 violations (1 FAIL, 1 WARN).", violations.Summary);
         var fail = Items(violations, "violations").First();
         Assert.Equal("No critical vulnerabilities", Str(fail, "policy"));
         Assert.Equal("SECURITY", Str(fail, "type"));
-        Assert.Equal("Balances / XPR / XPR 3.1", Str(fail, "path"));
+        Assert.Equal("Atlas / Alpha / Alpha 3.1", Str(fail, "path"));
 
-        var onlyLicense = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "XPR 3.2"), ("type", Arr("LICENSE"))));
+        var onlyLicense = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "Alpha 3.2"), ("type", Arr("LICENSE"))));
         AssertOk(onlyLicense);
-        Assert.Equal("Balances / XPR / XPR 3.2: 1 violation (1 WARN).", onlyLicense.Summary);
+        Assert.Equal("Atlas / Alpha / Alpha 3.2: 1 violation (1 WARN).", onlyLicense.Summary);
 
-        var analysis = await mcp.CallAsync("dtrack_get_analysis", Args(("project", "Balances / XPR / XPR 3.1"), ("vulnerability", "CVE-2021-44832")));
+        var analysis = await mcp.CallAsync("dtrack_get_analysis", Args(("project", "Atlas / Alpha / Alpha 3.1"), ("vulnerability", "CVE-2021-44832")));
         AssertOk(analysis);
-        Assert.Equal("Balances / XPR / XPR 3.1: CVE-2021-44832 in org.apache.logging.log4j:log4j-core@2.14.1 – NOT_AFFECTED.", analysis.Summary);
+        Assert.Equal("Atlas / Alpha / Alpha 3.1: CVE-2021-44832 in org.apache.logging.log4j:log4j-core@2.14.1 – NOT_AFFECTED.", analysis.Summary);
         var a = Items(analysis, "analyses").Single();
         Assert.Equal("CODE_NOT_REACHABLE", Str(a, "justification"));
         Assert.Equal("JDBC appender is not configured.", Str(a, "details"));
         Assert.Equal("Max Muster", Str(a["comments"]![0], "by"));
         Assert.Matches("^[0-9a-f]{12}$", Str(a, "stamp"));
 
-        var related = await mcp.CallAsync("dtrack_find_related_analyses", Args(("vulnerability", "CVE-2021-44832"), ("project", "XPR")));
+        var related = await mcp.CallAsync("dtrack_find_related_analyses", Args(("vulnerability", "CVE-2021-44832"), ("project", "Alpha")));
         AssertOk(related);
-        Assert.Equal("CVE-2021-44832 in XPR: present in 3 of 3 versions, 2 assessed.", related.Summary);
+        Assert.Equal("CVE-2021-44832 in Alpha: present in 3 of 3 versions, 2 assessed.", related.Summary);
         Assert.Equal(["3.2:IN_TRIAGE", "3.1:NOT_AFFECTED", "3.0:EXPLOITABLE"], Items(related, "versions").Select(v => $"{Str(v, "version")}:{Str(v, "state")}"));
 
         var requests = sim.Requests;
@@ -199,7 +199,7 @@ public sealed class SimulatorEndToEndTests
         AssertOk(r);
         Assert.Equal("CVE-2021-44228: 3 projects in 3 products, 3 findings, 3 not assessed (searched: CVE-2021-44228, GHSA-jfh8-c2jp-5v3q).", r.Summary);
         var hits = Items(r, "hits").ToList();
-        Assert.Equal(["Balances / XPR / XPR 3.1", "Lab Secret 1.0", "Pipettes / Rainin 2.0"], hits.Select(h => Str(h, "path")));
+        Assert.Equal(["Atlas / Alpha / Alpha 3.1", "Lab Secret 1.0", "Nova / Gamma 2.0"], hits.Select(h => Str(h, "path")));
         Assert.Equal(["CVE-2021-44228", "CVE-2021-44228", "GHSA-jfh8-c2jp-5v3q"], hits.Select(h => Str(h, "foundAs")));
         Assert.Equal("org.apache.logging.log4j:log4j-core@2.14.0", Str(hits[2], "component"));
         Assert.Contains(sim.Requests, q => q.Path == "/api/v1/vulnerability/source/GITHUB/vuln/GHSA-jfh8-c2jp-5v3q/projects");
@@ -207,12 +207,12 @@ public sealed class SimulatorEndToEndTests
         // Asked under the GHSA, the CVE findings are found through the alias.
         var byGhsa = await mcp.CallAsync("dtrack_find_affected", Args(("id", "GHSA-jfh8-c2jp-5v3q")));
         AssertOk(byGhsa);
-        Assert.Equal(["Balances / XPR / XPR 3.1", "Lab Secret 1.0", "Pipettes / Rainin 2.0"], Items(byGhsa, "hits").Select(h => Str(h, "path")));
+        Assert.Equal(["Atlas / Alpha / Alpha 3.1", "Lab Secret 1.0", "Nova / Gamma 2.0"], Items(byGhsa, "hits").Select(h => Str(h, "path")));
 
         // Without aliases only the CVE itself; inactive projects on request.
         var noAlias = await mcp.CallAsync("dtrack_find_affected", Args(("id", "CVE-2021-44228"), ("includeAliases", false), ("activeOnly", false)));
         AssertOk(noAlias);
-        Assert.Equal(["Balances / XPR / XPR 3.0", "Balances / XPR / XPR 3.1", "Lab Secret 1.0"], Items(noAlias, "hits").Select(h => Str(h, "path")));
+        Assert.Equal(["Atlas / Alpha / Alpha 3.0", "Atlas / Alpha / Alpha 3.1", "Lab Secret 1.0"], Items(noAlias, "hits").Select(h => Str(h, "path")));
         Assert.False(Items(noAlias, "hits").First()["active"]!.GetValue<bool>());
 
         var unknown = await mcp.CallAsync("dtrack_find_affected", Args(("id", "CVE-2099-0001")));
@@ -231,7 +231,7 @@ public sealed class SimulatorEndToEndTests
         AssertOk(r);
         Assert.Equal("4 leaves under 2 roots on SIM.", r.Summary);
         var roots = Items(r, "tree").ToList();
-        Assert.Equal(["Balances", "Pipettes"], roots.Select(n => Str(n, "name")));
+        Assert.Equal(["Atlas", "Nova"], roots.Select(n => Str(n, "name")));
         Assert.All(roots, n =>
         {
             Assert.True(n["placeholder"]!.GetValue<bool>());
@@ -240,15 +240,15 @@ public sealed class SimulatorEndToEndTests
         Assert.Contains(Items(r, "notes"), n => n.GetValue<string>().Contains("placeholder", StringComparison.Ordinal));
         Assert.DoesNotContain("Lab Secret", r.Text);
 
-        var xpr = roots[0]["children"]!.AsArray().Single()!;
-        Assert.Equal("XPR", Str(xpr, "name"));
-        Assert.Equal(SimData.Xpr, Str(xpr, "uuid"));
-        Assert.Equal(["XPR 3.2", "XPR 3.1", "XPR 3.0"], xpr["children"]!.AsArray().Select(l => Str(l, "name")));
+        var alpha = roots[0]["children"]!.AsArray().Single()!;
+        Assert.Equal("Alpha", Str(alpha, "name"));
+        Assert.Equal(SimData.Alpha, Str(alpha, "uuid"));
+        Assert.Equal(["Alpha 3.2", "Alpha 3.1", "Alpha 3.0"], alpha["children"]!.AsArray().Select(l => Str(l, "name")));
 
         // Findings work through the placeholder path.
-        var findings = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Pipettes / Rainin 2.0")));
+        var findings = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Nova / Gamma 2.0")));
         AssertOk(findings);
-        Assert.StartsWith("Pipettes / Rainin 2.0: 2 findings", findings.Summary);
+        Assert.StartsWith("Nova / Gamma 2.0: 2 findings", findings.Summary);
 
         var secret = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Lab Secret 1.0")));
         Assert.True(secret.IsError);
@@ -264,26 +264,26 @@ public sealed class SimulatorEndToEndTests
         await using var __ = mcp;
         sim.ClearRequests();
 
-        var page1 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Balances / XPR")));
+        var page1 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Atlas / Alpha")));
         AssertOk(page1);
-        Assert.Equal("Balances / XPR (3 leaves): 6 findings (2 critical, 1 high, 3 medium), page 1 of 2.", page1.Summary);
+        Assert.Equal("Atlas / Alpha (3 leaves): 6 findings (2 critical, 1 high, 3 medium), page 1 of 2.", page1.Summary);
         Assert.Equal(4, Items(page1, "findings").Count());
         Assert.Equal(6, page1.Body!["total"]!.GetValue<int>());
         Assert.Equal(2, page1.Body!["nextPage"]!.GetValue<int>());
 
-        var finding31 = sim.Requests.Where(q => q.Path == "/api/v1/finding/project/" + SimData.Xpr31).Select(q => q.Query).ToList();
+        var finding31 = sim.Requests.Where(q => q.Path == "/api/v1/finding/project/" + SimData.Alpha31).Select(q => q.Query).ToList();
         Assert.Equal(["?pageNumber=1&pageSize=100", "?pageNumber=2&pageSize=100"], finding31);
         var projectPages = sim.Requests.Where(q => q.Path == "/api/v1/project").Select(q => q.Query).Distinct().ToList();
         Assert.Equal(Enumerable.Range(1, 10).Select(n => $"?pageNumber={n}&pageSize=100"), projectPages);
 
-        var page2 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Balances / XPR"), ("page", 2)));
+        var page2 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Atlas / Alpha"), ("page", 2)));
         AssertOk(page2);
         Assert.Equal(2, Items(page2, "findings").Count());
         Assert.Null(page2.Body!["nextPage"]);
         var keys = Items(page1, "findings").Concat(Items(page2, "findings")).Select(f => Str(f, "key") + Str(f, "path")).ToList();
         Assert.Equal(6, keys.Distinct().Count());
 
-        var page3 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Balances / XPR"), ("page", 3)));
+        var page3 = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Atlas / Alpha"), ("page", 3)));
         Assert.True(page3.IsError);
         Assert.Contains("Page 3 does not exist", page3.Text);
     }
@@ -311,9 +311,9 @@ public sealed class SimulatorEndToEndTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var r = await mcp.CallAsync("dtrack_diff_findings", Args(("from", "XPR 3.1"), ("to", "XPR 3.2")));
+        var r = await mcp.CallAsync("dtrack_diff_findings", Args(("from", "Alpha 3.1"), ("to", "Alpha 3.2")));
         AssertOk(r);
-        Assert.Equal("Balances / XPR / XPR 3.1 → Balances / XPR / XPR 3.2: 1 new, 1 gone, 1 unchanged (1 with a different analysis).", r.Summary);
+        Assert.Equal("Atlas / Alpha / Alpha 3.1 → Atlas / Alpha / Alpha 3.2: 1 new, 1 gone, 1 unchanged (1 with a different analysis).", r.Summary);
         Assert.Equal("CVE-2022-42003", Str(Items(r, "new").Single(), "vulnerability"));
         Assert.Equal("CVE-2021-44228", Str(Items(r, "gone").Single(), "vulnerability"));
         var same = Items(r, "unchanged").Single();
@@ -323,7 +323,7 @@ public sealed class SimulatorEndToEndTests
         Assert.Equal("IN_TRIAGE", Str(same, "stateTo"));
         Assert.False(same["sameAnalysis"]!.GetValue<bool>());
 
-        var node = await mcp.CallAsync("dtrack_diff_findings", Args(("from", "Balances / XPR"), ("to", "XPR 3.2")));
+        var node = await mcp.CallAsync("dtrack_diff_findings", Args(("from", "Atlas / Alpha"), ("to", "Alpha 3.2")));
         Assert.True(node.IsError);
         Assert.Contains("is a node, not a single release", node.Text);
     }
@@ -375,10 +375,10 @@ public sealed class SimulatorEndToEndTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var r = await mcp.CallAsync("dtrack_get_findings", Args(("project", "XPR 3.1")));
+        var r = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Alpha 3.1")));
         AssertOk(r);
-        Assert.StartsWith("Balances / XPR / XPR 3.1: 2 findings", r.Summary);
-        Assert.True(await mcp.WaitForStderrAsync("Warning: Dependency-Track (SIM) reports api/v1/finding/project/" + SimData.Xpr31 + " as deprecated."), mcp.Stderr);
+        Assert.StartsWith("Atlas / Alpha / Alpha 3.1: 2 findings", r.Summary);
+        Assert.True(await mcp.WaitForStderrAsync("Warning: Dependency-Track (SIM) reports api/v1/finding/project/" + SimData.Alpha31 + " as deprecated."), mcp.Stderr);
     }
 
     [Fact]
@@ -387,18 +387,18 @@ public sealed class SimulatorEndToEndTests
         var (sim, mcp) = await StartAsync();
         await using var _ = sim;
         await using var __ = mcp;
-        var path = "/api/v1/finding/project/" + SimData.Xpr31;
+        var path = "/api/v1/finding/project/" + SimData.Alpha31;
 
         sim.ClearRequests();
         sim.Faults.Enqueue(new Fault(FaultKind.TooManyRequests, path, Count: 1, RetryAfterSeconds: 1));
-        var r = await mcp.CallAsync("dtrack_get_findings", Args(("project", "XPR 3.1")));
+        var r = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Alpha 3.1")));
         AssertOk(r);
         Assert.Equal([429, 200], sim.Requests.Where(q => q.Path == path).Select(q => q.Status));
 
         // A second 429 in a row is not retried again.
         sim.ClearRequests();
         sim.Faults.Enqueue(new Fault(FaultKind.TooManyRequests, path, Count: 2, RetryAfterSeconds: 1));
-        var limited = await mcp.CallAsync("dtrack_get_findings", Args(("project", "XPR 3.1")));
+        var limited = await mcp.CallAsync("dtrack_get_findings", Args(("project", "Alpha 3.1")));
         Assert.True(limited.IsError);
         Assert.Contains("rate limiting (429)", limited.Text);
         Assert.Equal([429, 429], sim.Requests.Where(q => q.Path == path).Select(q => q.Status));
@@ -415,7 +415,7 @@ public sealed class SimulatorEndToEndTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var r = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "XPR 3.1")));
+        var r = await mcp.CallAsync("dtrack_get_policy_violations", Args(("project", "Alpha 3.1")));
         Assert.True(r.IsError);
         Assert.Contains("No permission (403)", r.Text);
         Assert.Contains("VIEW_POLICY_VIOLATION", r.Text);

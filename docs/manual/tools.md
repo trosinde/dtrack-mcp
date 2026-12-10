@@ -2,14 +2,14 @@
 
 The tools are building blocks for three use cases: find affected products, see what is open per product or
 release, and assess findings. The AI combines them itself. Every answer starts with a one-line summary,
-followed by compact JSON, and names the hierarchy path of each project, e.g. “Balances / XPR / XPR 3.2”.
+followed by compact JSON, and names the hierarchy path of each project, e.g. “Atlas / Alpha / Alpha 3.2”.
 
 Common parameters:
 
 | Parameter | Meaning |
 |---|---|
 | `connection` | Connection name; default connection if omitted |
-| `project`, `node`, `source`, `from`, `to` | A project of the product tree: path (`Balances / XPR / XPR 3.2`), `name version` (`XPR 3.2`), name (`XPR`) or UUID. A node covers all leaves under it. An ambiguous name fails with the candidates' paths. |
+| `project`, `node`, `source`, `from`, `to` | A project of the product tree: path (`Atlas / Alpha / Alpha 3.2`), `name version` (`Alpha 3.2`), name (`Alpha`) or UUID. A node covers all leaves under it. An ambiguous name fails with the candidates' paths. |
 | `severity` | `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`, `UNASSIGNED` (several allowed) |
 | `page` | Page of a long answer, starting at 1 (see `nextPage`) |
 
@@ -44,8 +44,8 @@ hit: path, version, component with version, the ID it was found under, analysis 
 ```text
 CVE-2021-44228: 4 projects in 3 products, 4 findings, 2 not assessed (searched: CVE-2021-44228, GHSA-jfh8-c2jp-5v3q).
 {"id":"CVE-2021-44228","severity":"CRITICAL","searched":["CVE-2021-44228","GHSA-jfh8-c2jp-5v3q"],
- "hits":[{"path":"Balances / XPR / XPR 3.0","project":"XPR","version":"3.0","component":"org.apache.logging.log4j:log4j-core@2.14.1",
- "foundAs":"CVE-2021-44228","state":"NOT_AFFECTED",…},…,{"path":"Pipettes / Rainin 2.0",…,"foundAs":"GHSA-jfh8-c2jp-5v3q","state":"NOT_SET"}],"connection":"DTRACK"}
+ "hits":[{"path":"Atlas / Alpha / Alpha 3.0","project":"Alpha","version":"3.0","component":"org.apache.logging.log4j:log4j-core@2.14.1",
+ "foundAs":"CVE-2021-44228","state":"NOT_AFFECTED",…},…,{"path":"Nova / Gamma 2.0",…,"foundAs":"GHSA-jfh8-c2jp-5v3q","state":"NOT_SET"}],"connection":"DTRACK"}
 ```
 
 ### dtrack_find_component
@@ -101,11 +101,11 @@ full analysis with `dtrack_get_analysis`. 200 findings per page.
 | `fields` | extra fields: `title`, `cvss`, `epss`, `kev`, `cwes`, `aliases`, `details`, `suppressed`, `purl`, `uuids` |
 | `page` | |
 
-*Prompt:* “What is open in XPR 3.2?”
+*Prompt:* “What is open in Alpha 3.2?”
 
 ```text
-Balances / XPR / XPR 3.2: 3 findings (1 critical, 1 high, 1 medium).
-{"path":"Balances / XPR / XPR 3.2","findings":[{"key":"…","vulnerability":"CVE-2021-44832","component":"org.apache.logging.log4j:log4j-core@2.17.0",
+Atlas / Alpha / Alpha 3.2: 3 findings (1 critical, 1 high, 1 medium).
+{"path":"Atlas / Alpha / Alpha 3.2","findings":[{"key":"…","vulnerability":"CVE-2021-44832","component":"org.apache.logging.log4j:log4j-core@2.17.0",
  "severity":"MEDIUM","state":"NOT_SET"},…],"total":3,"connection":"DTRACK"}
 ```
 
@@ -121,7 +121,7 @@ match.
 | `to` | required, the newer leaf |
 | `includeSuppressed` | default `true` |
 
-*Prompt:* “What is new in XPR 3.2 compared to 3.1?”
+*Prompt:* “What is new in Alpha 3.2 compared to 3.1?”
 
 ## Policies
 
@@ -217,14 +217,14 @@ An assessment is never overwritten silently. For more than one finding the first
 returns a preview with a `previewId`, the changes per target (field before → after), the skipped targets
 with their reason and the mode (Allowed or Ask).
 
-*Prompt:* “Copy the assessment of CVE-2021-44832 from XPR 3.1 to all versions of XPR.”
+*Prompt:* “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
 
 ```text
-Preview p-7f3a91c2 · nothing changed. Would copy ‹not affected› for CVE-2021-44832 from XPR 3.1 to 2 versions of XPR (2 findings, 1 skipped).
+Preview p-7f3a91c2 · nothing changed. Would copy ‹not affected› for CVE-2021-44832 from Alpha 3.1 to 2 versions of Alpha (2 findings, 1 skipped).
 {"dryRun":true,"previewId":"p-7f3a91c2","validUntil":"…","connection":"DTRACK","count":2,
- "changes":[{"path":"Balances / XPR / XPR 3.0","component":"org.apache.logging.log4j:log4j-core@2.17.0","vulnerability":"CVE-2021-44832",
+ "changes":[{"path":"Atlas / Alpha / Alpha 3.0","component":"org.apache.logging.log4j:log4j-core@2.17.0","vulnerability":"CVE-2021-44832",
  "change":"state NOT_SET → NOT_AFFECTED, justification – → CODE_NOT_REACHABLE, details added"},…],
- "skipped":[{"path":"Balances / XPR / XPR 3.2","reason":"component differs","state":"NOT_SET"}],
+ "skipped":[{"path":"Atlas / Alpha / Alpha 3.2","reason":"component differs","state":"NOT_SET"}],
  "mode":"Ask","next":"To write, call dtrack_copy_analysis with previewId=\"p-7f3a91c2\" and nothing else – the user is asked to approve."}
 ```
 
@@ -232,7 +232,7 @@ Preview p-7f3a91c2 · nothing changed. Would copy ‹not affected› for CVE-202
 Manager shows the approval window first. The answer reports every target as done, skipped or failed:
 
 ```text
-copy ‹not affected› for CVE-2021-44832 from XPR 3.1 to 2 versions of XPR: 2 done, 1 skipped, 0 failed (job j-0419c3d2).
+copy ‹not affected› for CVE-2021-44832 from Alpha 3.1 to 2 versions of Alpha: 2 done, 1 skipped, 0 failed (job j-0419c3d2).
 ```
 
 Reasons for “skipped”:

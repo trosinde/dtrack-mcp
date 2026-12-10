@@ -4,7 +4,7 @@
 Every tool call SHALL be appended as one JSON line to `logs\audit-YYYYMMDD.jsonl` (local day) with time, client, tool, connection, project paths, duration, outcome (Ok, Error, Denied, Pending, Blocked), result text and finding count; write calls add step, preview ID, job ID and done/skipped/failed counts. Records MUST NOT contain API keys, comment or details texts; vulnerability IDs are allowed. Concurrent servers MUST append safely.
 
 #### Scenario: Read call
-- **WHEN** `dtrack_get_findings` succeeds for "XPR 3.2"
+- **WHEN** `dtrack_get_findings` succeeds for "Alpha 3.2"
 - **THEN** the record holds client, tool, connection, path, finding count and result "OK", and no API key
 
 #### Scenario: Waiting for approval

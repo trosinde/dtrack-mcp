@@ -144,7 +144,7 @@ public static class ServerInstructions
         var lines = new List<string>
         {
             "Dependency-Track MCP server: research, read and assess vulnerabilities (CVE, GHSA, OSV …) across all products the API key can see.",
-            "Projects form a hierarchy (e.g. product family / product / release); nodes are parent projects, leaves hold the SBOM and the findings. Every result names the path, e.g. “Balances / XPR / XPR 3.2”. A node as “project” covers all leaves under it. Start with dtrack_get_hierarchy to learn names and paths.",
+            "Projects form a hierarchy (e.g. product family / product / release); nodes are parent projects, leaves hold the SBOM and the findings. Every result names the path, e.g. “Atlas / Alpha / Alpha 3.2”. A node as “project” covers all leaves under it. Start with dtrack_get_hierarchy to learn names and paths.",
             "Which products contain a vulnerability: dtrack_find_affected (aliases included). Without an ID: dtrack_find_component (exact name or purl).",
             "What is open in a release: dtrack_get_findings (state “open”), compare releases with dtrack_diff_findings.",
             "Assess: dtrack_get_analysis (note “stamp”), dtrack_find_related_analyses for the other versions; then dtrack_set_analysis or dtrack_copy_analysis – only where the user enabled it and only when the user asks: run with dryRun first, show the preview, then execute it with previewId. A justification is only allowed with NOT_AFFECTED; NOT_AFFECTED and FALSE_POSITIVE need details.",

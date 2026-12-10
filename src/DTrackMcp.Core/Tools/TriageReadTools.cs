@@ -25,7 +25,7 @@ internal static class TriageReadTools
         "The same vulnerability in all versions of a product (projects with the same name) or in all leaves under a node: per version the component and the current analysis. Use it before copying an analysis.",
         Schema.Create()
             .Str("vulnerability", "Vulnerability ID (CVE, GHSA …).", required: true)
-            .Project("project", "Product name (e.g. XPR), a node path or UUID.", required: true)
+            .Project("project", "Product name (e.g. Alpha), a node path or UUID.", required: true)
             .Connection()
             .Build(),
         FindRelatedAsync);

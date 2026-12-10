@@ -27,7 +27,7 @@ public sealed class ScopeModes
 
     public Dictionary<string, PermissionMode> Tools { get; set; } = [];
 
-    /// <summary>Path of the project when the mode was set ("Balances / XPR"), for messages and the Manager.</summary>
+    /// <summary>Path of the project when the mode was set ("Atlas / Alpha"), for messages and the Manager.</summary>
     public string? Label { get; set; }
 
     [JsonIgnore]

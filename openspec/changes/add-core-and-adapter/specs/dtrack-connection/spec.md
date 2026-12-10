@@ -33,8 +33,8 @@ API keys SHALL be stored DPAPI-encrypted (CurrentUser, app entropy) in `secrets\
 `dtrack-mcp connection` SHALL offer `list`, `add <name> <url> [--default] [--allow-http] [--expires yyyy-mm-dd]`, `set-key <name>`, `test <name>`, `hide <name> <project>`, `unhide <name> <project>`, `write <name> <project> allowed|ask|blocked` and `remove <name>`. `add` and `set-key` SHALL read the key from stdin; an unknown verb MUST print the usage.
 
 #### Scenario: Hide a product
-- **WHEN** `dtrack-mcp connection hide PROD "Balances / XPR"` runs after a test
-- **THEN** it prints "Balances / XPR and everything below it is now not visible on PROD."
+- **WHEN** `dtrack-mcp connection hide PROD "Atlas / Alpha"` runs after a test
+- **THEN** it prints "Atlas / Alpha and everything below it is now not visible on PROD."
 
 #### Scenario: Unknown verb
 - **WHEN** `dtrack-mcp connection frobnicate` runs

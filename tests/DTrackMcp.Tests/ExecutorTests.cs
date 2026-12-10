@@ -49,11 +49,11 @@ public sealed class ExecutorTests
     public async Task Audit_record_has_metadata_only()
     {
         using var h = new Harness();
-        await h.Ok("dtrack_get_analysis", new { project = "XPR 3.1", vulnerability = FakeDTrack.Log4j44832 });
+        await h.Ok("dtrack_get_analysis", new { project = "Alpha 3.1", vulnerability = FakeDTrack.Log4j44832 });
         var r = h.Records().Single();
         Assert.Equal("Claude Code", r.Client);
         Assert.Equal("PROD", r.Connection);
-        Assert.Contains("XPR 3.1", r.Project);
+        Assert.Contains("Alpha 3.1", r.Project);
         Assert.Equal(AuditOutcome.Ok, r.Outcome);
         var raw = string.Join("\n", Directory.GetFiles(h.Paths.LogsDirectory).Select(File.ReadAllText));
         Assert.DoesNotContain("JDBC appender is not configured", raw);
@@ -89,7 +89,7 @@ public sealed class ExecutorTests
     public void Write_tools_are_listed_once_triage_write_is_set_somewhere()
     {
         using var h = new Harness();
-        h.SetMode(FakeDTrack.Xpr, Core.ToolGroup.TriageWrite, Core.Permissions.PermissionMode.Ask);
+        h.SetMode(FakeDTrack.Alpha, Core.ToolGroup.TriageWrite, Core.Permissions.PermissionMode.Ask);
         Assert.Contains(h.Executor.VisibleTools(), t => t.Name == "dtrack_copy_analysis");
     }
 

@@ -16,17 +16,17 @@ public sealed class ConnectionCommandTests : IDisposable
         return (code, output.ToString(), error.ToString());
     }
 
-    /// <summary>Version, team key with all rights and the sample tree (XPR under Balances, Lab Secret on its own).</summary>
+    /// <summary>Version, team key with all rights and the sample tree (Alpha under Atlas, Lab Secret on its own).</summary>
     internal static FakeHttp SampleServer() => new FakeHttp()
         .On("api/version", "{\"application\":\"Dependency-Track\",\"version\":\"5.2.3\"}")
         .On("api/v1/user/self/permissions", "", System.Net.HttpStatusCode.Unauthorized)
         .On("api/v1/team/self", "{\"name\":\"Security Team\",\"permissions\":[{\"name\":\"VIEW_PORTFOLIO\"},{\"name\":\"VIEW_VULNERABILITY\"},{\"name\":\"VIEW_POLICY_VIOLATION\"},{\"name\":\"VULNERABILITY_ANALYSIS_UPDATE\"}]}")
         .On("api/v1/project", $$$"""
             [
-              {"uuid":"{{{FakeDTrack.Balances}}}","name":"Balances","active":true},
-              {"uuid":"{{{FakeDTrack.Xpr}}}","name":"XPR","active":true,"parent":{"uuid":"{{{FakeDTrack.Balances}}}"}},
-              {"uuid":"{{{FakeDTrack.Xpr31}}}","name":"XPR","version":"3.1","active":true,"parent":{"uuid":"{{{FakeDTrack.Xpr}}}"}},
-              {"uuid":"{{{FakeDTrack.Xpr32}}}","name":"XPR","version":"3.2","active":true,"parent":{"uuid":"{{{FakeDTrack.Xpr}}}"}},
+              {"uuid":"{{{FakeDTrack.Atlas}}}","name":"Atlas","active":true},
+              {"uuid":"{{{FakeDTrack.Alpha}}}","name":"Alpha","active":true,"parent":{"uuid":"{{{FakeDTrack.Atlas}}}"}},
+              {"uuid":"{{{FakeDTrack.Alpha31}}}","name":"Alpha","version":"3.1","active":true,"parent":{"uuid":"{{{FakeDTrack.Alpha}}}"}},
+              {"uuid":"{{{FakeDTrack.Alpha32}}}","name":"Alpha","version":"3.2","active":true,"parent":{"uuid":"{{{FakeDTrack.Alpha}}}"}},
               {"uuid":"{{{FakeDTrack.Secret}}}","name":"Lab Secret","version":"1.0","active":true}
             ]
             """, headers: new Dictionary<string, string> { ["X-Total-Count"] = "5" });
@@ -62,22 +62,22 @@ public sealed class ConnectionCommandTests : IDisposable
         Assert.Contains("PROD (default)", output);
         Assert.Contains("API key stored", output);
 
-        await Run(store, "", null, "hide", "PROD", "Balances / XPR");
-        Assert.Equal([FakeDTrack.Xpr], store.Find("PROD")!.HiddenProjects);
-        await Run(store, "", null, "unhide", "PROD", FakeDTrack.Xpr.ToUpperInvariant());
+        await Run(store, "", null, "hide", "PROD", "Atlas / Alpha");
+        Assert.Equal([FakeDTrack.Alpha], store.Find("PROD")!.HiddenProjects);
+        await Run(store, "", null, "unhide", "PROD", FakeDTrack.Alpha.ToUpperInvariant());
         Assert.Empty(store.Find("PROD")!.HiddenProjects);
 
-        (code, output, _) = await Run(store, "", null, "write", "PROD", "XPR", "ask");
+        (code, output, _) = await Run(store, "", null, "write", "PROD", "Alpha", "ask");
         Assert.Equal(0, code);
-        Assert.Contains("Triage write on Balances / XPR (PROD) is Ask", output);
+        Assert.Contains("Triage write on Atlas / Alpha (PROD) is Ask", output);
         var modes = new DTrackMcp.Core.Permissions.PermissionStore(_dir.AppPaths).Get();
-        var xpr = modes.Projects[DTrackMcp.Core.Permissions.PermissionSettings.ProjectKey(prod.Id, FakeDTrack.Xpr)];
-        Assert.Equal(DTrackMcp.Core.Permissions.PermissionMode.Ask, xpr.Groups[DTrackMcp.Core.ToolGroup.TriageWrite]);
-        Assert.Equal("Balances / XPR", xpr.Label);
+        var alpha = modes.Projects[DTrackMcp.Core.Permissions.PermissionSettings.ProjectKey(prod.Id, FakeDTrack.Alpha)];
+        Assert.Equal(DTrackMcp.Core.Permissions.PermissionMode.Ask, alpha.Groups[DTrackMcp.Core.ToolGroup.TriageWrite]);
+        Assert.Equal("Atlas / Alpha", alpha.Label);
         (code, _, err) = await Run(store, "", null, "write", "PROD", "Nope 9", "ask");
         Assert.Equal(1, code);
         Assert.Contains("No project “Nope 9”", err);
-        (code, _, _) = await Run(store, "", null, "write", "PROD", "XPR", "maybe");
+        (code, _, _) = await Run(store, "", null, "write", "PROD", "Alpha", "maybe");
         Assert.Equal(2, code);
 
         (code, _, _) = await Run(store, "", null, "remove", "PROD");

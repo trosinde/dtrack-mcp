@@ -31,8 +31,8 @@ A mode can be set on these levels, from general to specific:
 4. **Every node of the product tree** – per group or per tool; holds for everything below it
 5. **Leaf** – per group or per tool for one release
 
-The **deepest level that sets a mode wins**: a mode on “Balances / XPR” overrides the connection for all XPR
-releases, a mode on “Balances / XPR / XPR 3.2” overrides XPR for that release. On each level a mode for a
+The **deepest level that sets a mode wins**: a mode on “Atlas / Alpha” overrides the connection for all Alpha
+releases, a mode on “Atlas / Alpha / Alpha 3.2” overrides Alpha for that release. On each level a mode for a
 single tool comes before the mode of its group. Placeholders (parents the key cannot see) only pass
 settings down.
 
@@ -54,7 +54,7 @@ Without the Manager, edit `permissions.json` in the data folder:
   "tools": { "dtrack_find_component": "Blocked" },
   "connections": { "<connection id>": { "groups": { "Findings": "Allowed" } } },
   "projects": {
-    "<connection id>/<project uuid>": { "groups": { "TriageWrite": "Ask" }, "label": "Balances / XPR" }
+    "<connection id>/<project uuid>": { "groups": { "TriageWrite": "Ask" }, "label": "Atlas / Alpha" }
   }
 }
 ```
@@ -70,11 +70,11 @@ window for every write) or **Allowed** (write without asking) on a product node 
 release below. Use **Tools & permissions** or:
 
 ```powershell
-dtrack-mcp.exe connection write DTRACK "Balances / XPR" ask
+dtrack-mcp.exe connection write DTRACK "Atlas / Alpha" ask
 ```
 
 While Triage write is Blocked everywhere, the write tools are not offered at all; a release that is not
-switched on answers “Blocked for Balances / XPR / XPR 3.2 (Triage write not switched on)”. There is no
+switched on answers “Blocked for Atlas / Alpha / Alpha 3.2 (Triage write not switched on)”. There is no
 other write switch.
 
 ## Effective rights

@@ -27,8 +27,8 @@ namespace DTrackMcp.Screenshots;
 /// connect over a private named pipe and one of them waits for an approval.
 /// </summary>
 /// <remarks>
-/// PROD: the key cannot see the parent project Pipettes (placeholder row), Lab Secret 1.0 is hidden in the Manager,
-/// Triage write is Allowed on Balances / XPR and Findings is Ask on Balances / XSR. TEST: Triage write is Ask on Balances.
+/// PROD: the key cannot see the parent project Nova (placeholder row), Lab Secret 1.0 is hidden in the Manager,
+/// Triage write is Allowed on Atlas / Alpha and Findings is Ask on Atlas / Beta. TEST: Triage write is Ask on Atlas.
 /// </remarks>
 internal sealed class Fixture : IAsyncDisposable
 {
@@ -92,8 +92,10 @@ internal sealed class Fixture : IAsyncDisposable
         Directory.CreateDirectory(env.AppDirectory);
 
         var dt = FakeDTrack.Sample(ProdVersion);
-        // The PROD key cannot see the parent project Pipettes: Rainin 2.0 hangs below a placeholder.
-        var prodVisible = dt.Projects.Where(p => p.Uuid != FakeDTrack.Pipettes).ToList();
+        // The PROD key cannot see the parent project Nova: Gamma 2.0 hangs below a placeholder.
+        // Dependency-Track names the parent in the project list even when the key cannot open it.
+        var prodVisible = dt.Projects.Where(p => p.Uuid != FakeDTrack.Nova)
+            .Select(p => p.ParentUuid == FakeDTrack.Nova ? p with { ParentName = "Nova" } : p).ToList();
 
         var settings = new ServerSettings();
         var store = new ConnectionStore(paths, new PlainProtector());
@@ -129,14 +131,14 @@ internal sealed class Fixture : IAsyncDisposable
 
         var permissions = new PermissionStore(paths);
         var modes = new PermissionSettings();
-        var xpr = modes.ForProject(prod.Id, FakeDTrack.Xpr);
-        xpr.Label = "Balances / XPR";
-        xpr.Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
-        var xsr = modes.ForProject(prod.Id, FakeDTrack.Xsr);
-        xsr.Label = "Balances / XSR";
-        xsr.Groups[ToolGroup.Findings] = PermissionMode.Ask;
-        var testBalances = modes.ForProject(test.Id, FakeDTrack.Balances);
-        testBalances.Label = "Balances";
+        var alpha = modes.ForProject(prod.Id, FakeDTrack.Alpha);
+        alpha.Label = "Atlas / Alpha";
+        alpha.Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
+        var beta = modes.ForProject(prod.Id, FakeDTrack.Beta);
+        beta.Label = "Atlas / Beta";
+        beta.Groups[ToolGroup.Findings] = PermissionMode.Ask;
+        var testBalances = modes.ForProject(test.Id, FakeDTrack.Atlas);
+        testBalances.Label = "Atlas";
         testBalances.Groups[ToolGroup.TriageWrite] = PermissionMode.Ask;
         permissions.Save(modes);
 
@@ -196,20 +198,20 @@ internal sealed class Fixture : IAsyncDisposable
 
     private static void SeedLog(AuditLog audit)
     {
-        const string xpr31 = "Balances / XPR / XPR 3.1";
-        const string xpr32 = "Balances / XPR / XPR 3.2";
-        const string xsr10 = "Balances / XSR / XSR 1.0";
+        const string alpha31 = "Atlas / Alpha / Alpha 3.1";
+        const string alpha32 = "Atlas / Alpha / Alpha 3.2";
+        const string beta10 = "Atlas / Beta / Beta 1.0";
         var now = DateTimeOffset.Now;
         var calls = new (int MinutesAgo, string Client, string Tool, string? Connection, string? Project, AuditOutcome Outcome, string Result, long? Findings, long Ms)[]
         {
             (2, "Claude Code", "dtrack_find_affected", "PROD", null, AuditOutcome.Ok, "OK", 4, 640),
-            (3, "Claude Code", "dtrack_get_findings", "PROD", xpr32, AuditOutcome.Ok, "OK", 2, 820),
-            (5, "Claude Code", "dtrack_get_analysis", "PROD", xpr31, AuditOutcome.Ok, "OK", 1, 450),
+            (3, "Claude Code", "dtrack_get_findings", "PROD", alpha32, AuditOutcome.Ok, "OK", 2, 820),
+            (5, "Claude Code", "dtrack_get_analysis", "PROD", alpha31, AuditOutcome.Ok, "OK", 1, 450),
             (9, "Claude Desktop", "dtrack_get_vulnerability", "PROD", null, AuditOutcome.Ok, "OK", 1, 310),
-            (14, "Claude Desktop", "dtrack_get_policy_violations", "PROD", xpr31, AuditOutcome.Ok, "OK", 1, 380),
-            (21, "Claude Desktop", "dtrack_get_findings", "TEST", xsr10, AuditOutcome.Error, "Dependency-Track did not answer within 30 s", null, 30000),
-            (26, "Claude Code", "dtrack_get_findings", "PROD", xsr10, AuditOutcome.Denied, "Denied by the user.", null, 0),
-            (33, "Claude Code", "dtrack_diff_findings", "PROD", "Balances / XPR", AuditOutcome.Ok, "OK", 3, 960),
+            (14, "Claude Desktop", "dtrack_get_policy_violations", "PROD", alpha31, AuditOutcome.Ok, "OK", 1, 380),
+            (21, "Claude Desktop", "dtrack_get_findings", "TEST", beta10, AuditOutcome.Error, "Dependency-Track did not answer within 30 s", null, 30000),
+            (26, "Claude Code", "dtrack_get_findings", "PROD", beta10, AuditOutcome.Denied, "Denied by the user.", null, 0),
+            (33, "Claude Code", "dtrack_diff_findings", "PROD", "Atlas / Alpha", AuditOutcome.Ok, "OK", 3, 960),
             (55, "Claude Code", "dtrack_get_findings", "PROD", "Lab Secret 1.0", AuditOutcome.Blocked, "no access – Lab Secret 1.0 is marked not visible", null, 0),
             (68, "Claude Desktop", "dtrack_list_connections", null, null, AuditOutcome.Ok, "OK", null, 20),
         };
@@ -231,8 +233,8 @@ internal sealed class Fixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Copy job j-3f7a9c21 on PROD: the assessment of CVE-2021-44832 from XPR 3.1 copied to XPR 3.2 (done) and
-    /// XPR 3.0 (skipped, already assessed); with its dry run and execute records. Allowed on Balances / XPR, so not asked.
+    /// Copy job j-3f7a9c21 on PROD: the assessment of CVE-2021-44832 from Alpha 3.1 copied to Alpha 3.2 (done) and
+    /// Alpha 3.0 (skipped, already assessed); with its dry run and execute records. Allowed on Atlas / Alpha, so not asked.
     /// </summary>
     private static void SeedJob(AppPaths paths, AuditLog audit, FakeDTrack dt, string prodId)
     {
@@ -254,37 +256,37 @@ internal sealed class Fixture : IAsyncDisposable
             Step = WriteStep.Execute,
             ConnectionId = prodId,
             Connection = "PROD",
-            Summary = $"copy {WriteText.StateName("NOT_AFFECTED")} for {vuln.VulnId} from XPR 3.1 to Balances / XPR / XPR 3.2",
+            Summary = $"copy {WriteText.StateName("NOT_AFFECTED")} for {vuln.VulnId} from Alpha 3.1 to Atlas / Alpha / Alpha 3.2",
             PreviewId = "p-7f3a9c21",
             Findings =
             [
-                Finding(FakeDTrack.Xpr32, "Balances / XPR / XPR 3.2", WriteResult.Done, null, "IN_TRIAGE", "NOT_AFFECTED"),
-                Finding(FakeDTrack.Xpr30, "Balances / XPR / XPR 3.0", WriteResult.Skipped, WriteReasons.AlreadyAssessed, "EXPLOITABLE", null),
+                Finding(FakeDTrack.Alpha32, "Atlas / Alpha / Alpha 3.2", WriteResult.Done, null, "IN_TRIAGE", "NOT_AFFECTED"),
+                Finding(FakeDTrack.Alpha30, "Atlas / Alpha / Alpha 3.0", WriteResult.Skipped, WriteReasons.AlreadyAssessed, "EXPLOITABLE", null),
             ],
         };
         new JobStore(paths).Save(job);
         audit.Append(new AuditRecord
         {
-            Time = now.AddMinutes(-3), Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Balances / XPR / XPR 3.0, Balances / XPR / XPR 3.2",
+            Time = now.AddMinutes(-3), Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Atlas / Alpha / Alpha 3.0, Atlas / Alpha / Alpha 3.2",
             Outcome = AuditOutcome.Ok, Result = "OK · preview " + job.PreviewId, Findings = 1, DurationMs = 710, Step = WriteStep.DryRun, PreviewId = job.PreviewId,
         });
         audit.Append(new AuditRecord
         {
-            Time = job.Time, Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Balances / XPR / XPR 3.2",
+            Time = job.Time, Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Atlas / Alpha / Alpha 3.2",
             Outcome = AuditOutcome.Ok, Result = "1 done, 1 skipped, 0 failed", Findings = 1, DurationMs = 930, IsWrite = true,
             Step = WriteStep.Execute, PreviewId = job.PreviewId, JobId = job.JobId, Done = 1, Skipped = 1, Failed = 0,
         });
     }
 
     /// <summary>
-    /// Approval of dtrack_copy_analysis on TEST (Triage write Ask on Balances): ‹not affected› / CODE_NOT_REACHABLE for
-    /// CVE-2021-44832 from XPR 3.1 to XPR 3.2; XPR 3.0 is skipped (already assessed).
+    /// Approval of dtrack_copy_analysis on TEST (Triage write Ask on Atlas): ‹not affected› / CODE_NOT_REACHABLE for
+    /// CVE-2021-44832 from Alpha 3.1 to Alpha 3.2; Alpha 3.0 is skipped (already assessed).
     /// </summary>
     public ApprovalRequest CopyRequest()
     {
         var vuln = DT.VulnById(FakeDTrack.Log4j44832);
-        var source = DT.AnalysisOf(FakeDTrack.Xpr31, "log4j-core", FakeDTrack.Log4j44832);
-        var phrase = $"copy {WriteText.StateName("NOT_AFFECTED")} for {vuln.VulnId} from XPR 3.1 to Balances / XPR / XPR 3.2";
+        var source = DT.AnalysisOf(FakeDTrack.Alpha31, "log4j-core", FakeDTrack.Log4j44832);
+        var phrase = $"copy {WriteText.StateName("NOT_AFFECTED")} for {vuln.VulnId} from Alpha 3.1 to Atlas / Alpha / Alpha 3.2";
         var before = new AnalysisValuesSet("IN_TRIAGE", null, null, false, null);
         var after = new AnalysisValuesSet("NOT_AFFECTED", "CODE_NOT_REACHABLE", null, false, source.Details);
         return new ApprovalRequest
@@ -292,8 +294,8 @@ internal sealed class Fixture : IAsyncDisposable
             Client = "Claude Code",
             Tool = "dtrack_copy_analysis",
             Connection = "TEST",
-            Projects = ["Balances / XPR / XPR 3.2"],
-            Chain = [FakeDTrack.Xpr32, FakeDTrack.Xpr, FakeDTrack.Balances],
+            Projects = ["Atlas / Alpha / Alpha 3.2"],
+            Chain = [FakeDTrack.Alpha32, FakeDTrack.Alpha, FakeDTrack.Atlas],
             FindingCount = 1,
             Title = "Claude Code wants to " + phrase,
             Summary = $"dtrack_copy_analysis {vuln.VulnId} · 1 finding · 1 skipped",
@@ -310,20 +312,20 @@ internal sealed class Fixture : IAsyncDisposable
                 PreviewId = "p-5c81d0e4",
                 PreviewAt = DateTimeOffset.Now.AddMinutes(-2),
                 ChangedSince = 0,
-                Comment = $"Copied from XPR 3.1 via MCP\n\nSet by {DisplayUser} via Claude Code (DTrack MCP)",
+                Comment = "Copied from Alpha 3.1 via MCP\n\n" + Core.Writes.Attribution.Line(DisplayUser, "Claude Code", DateTimeOffset.Now.AddMinutes(-2)),
                 Details = after.Details,
-                Source = "Balances / XPR / XPR 3.1",
+                Source = "Atlas / Alpha / Alpha 3.1",
                 State = after.State,
                 Justification = after.Justification,
                 Suppressed = false,
                 First =
                 [
-                    new ApprovalFinding("Balances / XPR / XPR 3.2", "3.2", DT.Component(FakeDTrack.Xpr32, "log4j-core").Display, vuln.VulnId, WriteText.Changes(before, after))
+                    new ApprovalFinding("Atlas / Alpha / Alpha 3.2", "3.2", DT.Component(FakeDTrack.Alpha32, "log4j-core").Display, vuln.VulnId, WriteText.Changes(before, after))
                     {
                         StateBefore = before.State,
                         StateAfter = after.State,
                     },
-                    new ApprovalFinding("Balances / XPR / XPR 3.0", "3.0", DT.Component(FakeDTrack.Xpr30, "log4j-core").Display, vuln.VulnId, "")
+                    new ApprovalFinding("Atlas / Alpha / Alpha 3.0", "3.0", DT.Component(FakeDTrack.Alpha30, "log4j-core").Display, vuln.VulnId, "")
                     {
                         StateBefore = "EXPLOITABLE",
                         SkipReason = WriteReasons.AlreadyAssessed,
@@ -360,10 +362,10 @@ internal sealed class Fixture : IAsyncDisposable
             Client = "Claude Code",
             Tool = "dtrack_get_findings",
             Connection = "PROD",
-            Projects = ["Balances / XSR / XSR 1.0"],
-            Chain = [FakeDTrack.Xsr10, FakeDTrack.Xsr, FakeDTrack.Balances],
-            Title = "Claude Code wants to read findings in Balances / XSR / XSR 1.0",
-            Summary = "dtrack_get_findings · PROD · Balances / XSR / XSR 1.0",
+            Projects = ["Atlas / Beta / Beta 1.0"],
+            Chain = [FakeDTrack.Beta10, FakeDTrack.Beta, FakeDTrack.Atlas],
+            Title = "Claude Code wants to read findings in Atlas / Beta / Beta 1.0",
+            Summary = "dtrack_get_findings · PROD · Atlas / Beta / Beta 1.0",
             CreatedAt = DateTimeOffset.Now,
             ExpiresAt = DateTimeOffset.Now.AddMinutes(2),
             ProcessId = Environment.ProcessId,
@@ -414,7 +416,7 @@ internal sealed class Fixture : IAsyncDisposable
                     ["version"] = p.Version,
                     ["active"] = p.Active,
                     ["hasChildren"] = p.HasChildren,
-                    ["parent"] = p.ParentUuid is null ? null : new JsonObject { ["uuid"] = p.ParentUuid },
+                    ["parent"] = p.ParentUuid is null ? null : new JsonObject { ["uuid"] = p.ParentUuid, ["name"] = p.ParentName },
                 }).ToArray()).ToJsonString();
             }
 

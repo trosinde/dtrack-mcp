@@ -167,7 +167,7 @@ internal sealed class ManagerHarness : IAsyncDisposable
             Client = client,
             Tool = tool,
             Connection = "PROD",
-            Project = "Balances / XPR / XPR 3.2",
+            Project = "Atlas / Alpha / Alpha 3.2",
             Outcome = outcome,
             Result = result,
             DurationMs = 400,

@@ -28,7 +28,7 @@ internal static class FindingTools
         ToolGroup.Findings,
         "All versions of a product (projects with the same name) or all leaves under a node, newest first, with active yes/no, latest flag, last SBOM import and findings per severity.",
         Schema.Create()
-            .Project("project", "Product name (e.g. XPR), a node path or a UUID.", required: true)
+            .Project("project", "Product name (e.g. Alpha), a node path or a UUID.", required: true)
             .Connection()
             .Build(),
         GetProjectVersionsAsync);
@@ -38,7 +38,7 @@ internal static class FindingTools
         ToolGroup.Findings,
         "Findings (vulnerability in a component) of a leaf or of all leaves under a node, sorted by severity and EPSS. By default only key, vulnerability, component, severity and analysis state; more with “fields”, the full analysis with dtrack_get_analysis. Pages with “page”.",
         Schema.Create()
-            .Project("project", "Leaf or node: path (“Balances / XPR / XPR 3.2”), “name version”, or UUID.", required: true)
+            .Project("project", "Leaf or node: path (“Atlas / Alpha / Alpha 3.2”), “name version”, or UUID.", required: true)
             .Severities()
             .StrArray("state", "Analysis states to include (several allowed). “open” = NOT_SET and IN_TRIAGE.", ["open", .. AnalysisValues.States])
             .Bool("includeSuppressed", "Include suppressed findings (default false).")

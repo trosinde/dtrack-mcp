@@ -1,0 +1,30 @@
+schema: spec-driven
+
+context: |
+  DTrack MCP Manager: an MCP server that lets AI agents research, read and assess vulnerabilities (CVE, GHSA, OSV …)
+  in OWASP Dependency-Track 5.x across all products, plus a WPF tray app that manages connections/API keys,
+  the product hierarchy, tool permissions and approvals. Concept: docs/konzept/dtrack-mcp-konzept.md (German);
+  UI drafts: docs/design/. Template for architecture, stack, pipelines and process: trosinde/AzDO-mcp and
+  trosinde/SonarQube-mcp.
+  - Platform: Windows 10/11, .NET 10, self-contained win-x64. Everything runs as the normal user:
+    no admin rights, no UAC, no writes outside the user profile (%LOCALAPPDATA%, %APPDATA%, HKCU).
+  - Product name in code and paths: DTrackMcp. Data root %LOCALAPPDATA%\DTrackMcpData\.
+  - Projects: DTrackMcp.Core, DTrackMcp.Server (dtrack-mcp.exe, net10.0, testable on Linux),
+    DTrackMcp.Manager.Core and DTrackMcp.Manager (WPF), tests/DTrackMcp.Tests (xUnit v3).
+  - Terms: connection = one Dependency-Track instance; project = one Dependency-Track project; the projects
+    form a hierarchy: nodes are parent projects, leaves hold the SBOM and the findings.
+  - Dependency-Track 5.x only; 4.x is refused. API v2 where the function exists there, otherwise v1.
+    Always page to the end (v5 pages default to 100 entries). No caching of findings or analyses.
+  - The only write is the analysis of a finding (PUT /api/v1/analysis), only in the code of
+    dtrack_set_analysis / dtrack_copy_analysis. Read tools call GET endpoints only.
+  - Secrets: API keys only DPAPI-encrypted (CurrentUser); never in plain text on disk, in logs, in
+    tool results, in client configs, in tests or commits. No real server URLs, keys, names or
+    customer data in the repo; use placeholders such as https://dtrack.example.local, “Max Muster”.
+  - No new NuGet packages in Core/Server/Manager.Core without asking the owner.
+  - Everything in English: artifacts, user-facing strings, server messages and the manual.
+
+rules:
+  specs:
+    - Quote tool names, parameters and messages exactly as the server uses them.
+  tasks:
+    - Every task states how it is verified (test name, command or manual check).

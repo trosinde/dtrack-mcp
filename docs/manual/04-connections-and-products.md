@@ -8,39 +8,53 @@ Which API key to create and which permissions it needs is described in [Requirem
 
 ## Set up a new connection
 
-Without a connection the Manager opens the setup wizard “Add connection” by itself; later **+ Connection** on the pages **Overview** or **Connections** opens it. The wizard has four steps.
+Without a connection the Manager opens the setup wizard “Set up a new connection” by itself; later **+ Connection** on the pages **Overview** or **Connections** opens it. The pills below the title show the steps: **Connection**, **Products**, one step per selected product and **Summary**. **Back** keeps what you entered, **Cancel** (or “← Connections”) leaves without saving: nothing is saved before **Apply**.
 
-### Step 1: Connection
+### Step Connection
 
-![Setup wizard, step 1: server URL, name, API key and key expiry of the connection TEST with the passed connection test](images/wizard-1-connection.png)
+![Setup wizard, step Connection: server URL, API key, key expiry, reminder and name of the connection QA, on the right the passed connection test with the rights of the key](images/wizard-1-connection.png)
 
 | Field | Content |
 |---|---|
 | “Server URL” | Base URL of the Dependency-Track API server, e.g. `https://dtrack.example.local` |
-| “Name” | Short name of the connection, suggested from the URL; letters, digits, “-” and “_” only |
-| “API key” | The key from Dependency-Track: “Use an API key of a team (or, from 5.2, a service account) with VIEW_PORTFOLIO, VIEW_VULNERABILITY and VIEW_POLICY_VIOLATION; for assessments also VULNERABILITY_ANALYSIS_UPDATE. Dependency-Track shows the key only once.” |
-| “Key expires (optional – team keys have no expiry)” | Expiry date for the reminder |
-| “Allow http:// (not recommended)” | Needed for an `http://` address; the key would travel unencrypted |
+| “API key” | The key from Dependency-Track: one API key for the whole server. Use the key of a team (or, from 5.2, a service account) with VIEW_PORTFOLIO, VIEW_VULNERABILITY and VIEW_POLICY_VIOLATION; for assessments also VULNERABILITY_ANALYSIS_UPDATE. It is encrypted with Windows DPAPI. |
+| “Key expires (optional)” | Expiry date for the reminder; team keys have no expiry |
+| “Remind me (days before)” | 3, 7, 14 or 30 days before the expiry |
+| “Connection name” | Name of the connection, suggested from the URL; letters, digits, “-” and “_” only |
+| “Allow plain HTTP (test servers only)” | Appears for an `http://` address; the key would travel unencrypted |
 
-**Test connection** shows the version, the number of visible releases and the key's rights, e.g. “Connection test passed · Dependency-Track 5.2.3 · 6 releases visible”. Nothing is saved until the test has passed.
+**Test connection** on the right shows the version and the number of visible releases, e.g. “Connection test passed · Dependency-Track 5.2.3 · 6 releases visible”, and the rights of the key (yes or no per permission). **Next** is possible only after a passed test.
 
-### Step 2: Products
+### Step Products
 
-![Setup wizard, step 2: the top-level products with ticks; Lab Secret is unticked and therefore hidden](images/wizard-2-products.png)
+![Setup wizard, step Products: the top-level products Atlas, Lab Secret 1.0 and the placeholder (Nova) with the rights of the key per tool group and the status; Lab Secret is unticked](images/wizard-2-products.png)
 
-Tick the top-level products the AI may see (“Filter products …”, **All**, **None**). Unticked products and everything below them are hidden: every tool answers “no access” for them. You can change this later on **Tools & permissions** (see [Hidden projects](#hidden-projects)).
+The wizard lists the top-level products of the product tree the key can see, with the line “&lt;server&gt; · 3 products, 6 releases visible to this API key · rights checked 09:14”. Per product:
 
-### Step 3: MCP clients
+| Column | Content |
+|---|---|
+| “Selection” | Ticked products are set up; unticked ones and everything below them are hidden from the AI (“no access”) |
+| “Product” | Name and number of releases. A parent the key cannot see is shown as a placeholder, e.g. “(Nova) not visible · placeholder”; it cannot be selected and the releases below it the key can see stay visible. |
+| “Search”, “Findings”, “Policies”, “Triage read”, “Triage write” | The rights of the API key for the tool group: yes (green), no (red, the tools of this group are blocked) or n/a (placeholder). Search, Findings and Triage read need VIEW_VULNERABILITY, Policies VIEW_POLICY_VIOLATION, Triage write VULNERABILITY_ANALYSIS_UPDATE. Dependency-Track sets them per team or service account, so they are the same for every product of the key. |
+| “Status” | “new”, or “already set up” for a product that is not hidden in an existing connection |
 
-![Setup wizard, step 3: the MCP clients Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot](images/wizard-3-clients.png)
+The dropdown filters “All products”, “New only” and “Already set up”; **Select all** ticks every new product. Below the table: “Default for new products: read = Allowed · Triage write = Blocked.” You can change visibility later on **Tools & permissions** (see [Hidden projects](#hidden-projects)).
 
-Set up your AI clients the same way as on the page **Clients** (see [MCP clients](05-mcp-clients.md)), or **Skip**.
+### Step Product (one per selected product)
 
-### Step 4: Done
+![Setup wizard, step Product 1 of 1 · Atlas: the mode per tool group with Triage write set to Ask, on the right the rights of the key](images/wizard-3-product.png)
 
-![Setup wizard, step 4: done, with example prompts to try](images/wizard-4-done.png)
+For each selected product you choose the mode per tool group – **Allowed**, **Ask** or **Blocked** – for Search, Findings, Policies, Triage read and Triage write. Pre-set is what the product inherits (by default read = Allowed, Triage write = Blocked). A group the key has no right for is locked to Blocked with the reason, e.g. “key lacks VULNERABILITY_ANALYSIS_UPDATE”. Only modes you change are stored, on the product node in `permissions.json`; everything below the product follows them. Finer settings, per tool or per release, are on **Tools & permissions**. **Skip the rest** keeps the defaults for the remaining products and goes to the summary.
 
-Restart the AI client and try a prompt, e.g. “Which releases on DTRACK are affected by CVE-2021-44228?”. **Open overview** closes the wizard.
+### Step Summary
+
+![Setup wizard, step Summary: connection QA, the products set up with their rights and changed modes, the hidden product Lab Secret 1.0](images/wizard-4-summary.png)
+
+The summary shows the connection, the products set up with their changed modes, the hidden products and the number of changed modes. **Apply** saves the connection (the API key once, encrypted), hides the unticked products, stores the changed modes and applies the product tree; running servers reload. Then set up your AI clients on the page **Clients** (see [MCP clients](05-mcp-clients.md)).
+
+## Discover products
+
+**Discover products** on the page **Connections** opens the same wizard for the selected connection, starting at the step **Products** (“Discover products · PROD”). It reads the product tree with the stored key; products that are not hidden show “already set up”, hidden and new ones “new”. Tick the ones to set up and go on as above.
 
 ## Edit a connection
 
@@ -59,7 +73,7 @@ On the page **Connections** you select a connection on the left and edit it on t
 
 **Test connection** shows version, key expiry, portfolio access (full or limited), visible releases, deprecated API calls and the **effective rights of this key** – one line per permission with “Granted” (yes, no, ?) and what it unlocks. “Read from Dependency-Track at every connection test. A mode in “Tools & permissions” can only restrict these rights, never extend them.” If the product tree changed since it was applied, the test adds the line “Product tree” with “review”.
 
-**Save** stores the changes. **Product tree …** opens the tree on **Tools & permissions**. **Remove** asks “Remove &lt;name&gt; and its stored API key?” and deletes the key and the product tree too; permissions set for it are kept.
+**Save** stores the changes. **Discover products** opens the setup wizard for this connection (see [Discover products](#discover-products)). **Product tree …** opens the tree on **Tools & permissions**. **Remove** asks “Remove &lt;name&gt; and its stored API key?” and deletes the key and the product tree too; permissions set for it are kept.
 
 ### Key reminders
 
@@ -83,7 +97,7 @@ On **Tools & permissions**, **Rescan** reads the tree and the key's rights again
 
 A hidden node or leaf, and everything below it, is filtered out of every answer; asking for it gives “no access – … is marked not visible”. Use it for projects the AI should never see, independent of what the key could read.
 
-Hide or show a project with **hide** in its row on **Tools & permissions**, in step 2 of the wizard, or on the command line with `dtrack-mcp connection hide` / `unhide`.
+Hide or show a project with **hide** in its row on **Tools & permissions**, in the step **Products** of the setup wizard, or on the command line with `dtrack-mcp connection hide` / `unhide`.
 
 ## Set up on the command line
 

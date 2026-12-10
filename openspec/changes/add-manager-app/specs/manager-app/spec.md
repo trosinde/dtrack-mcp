@@ -44,11 +44,36 @@ The Connections page SHALL edit name, URL, default, plain-HTTP confirmation, key
 - **THEN** the product tree is applied at once; a later test with a changed tree points to the review on "Tools & permissions" and keeps the applied tree
 
 ### Requirement: Setup wizard
-On first start and for "+ Connection" a wizard SHALL lead through the steps "Connection", "Products", "MCP clients" and "Done". "Next" MUST require a passed connection test; it then saves connection, key, hidden products and the tree. Step "Products" SHALL list top-level products (placeholders included) to tick as visible; unticked products are stored as hidden. Duplicate names and a missing key MUST be refused before testing.
+On first start and for "+ Connection" a wizard "Set up a new connection" SHALL lead through the steps "Connection", "Products", one step per selected product and "Summary", shown as step pills; MCP clients are not part of it. "Next" MUST require a passed connection test. Duplicate names and a missing key MUST be refused before testing. Nothing MUST be saved before "Apply" on the summary.
 
 #### Scenario: Passed test
 - **WHEN** the test passes
-- **THEN** the wizard shows "Connection test passed · Dependency-Track <version> · <n> releases visible" and enables "Next: products"
+- **THEN** the wizard shows "Connection test passed · Dependency-Track <version> · <n> releases visible" with the rights of the key and enables "Next"
+
+### Requirement: Product discovery table
+Step "Products" SHALL list the top-level products of the product tree with a header naming host, products, releases and the time the rights were checked, a filter "All products" / "New only" / "Already set up" with counts and "Select all". Per product it SHALL show the key's rights per tool group (yes / no / n/a) and the status "new" or "already set up". Parents the key cannot see SHALL be placeholders that cannot be selected.
+
+#### Scenario: Header
+- **WHEN** the key sees 3 products with 6 releases
+- **THEN** the header reads "<host> · 3 products, 6 releases visible to this API key · rights checked <HH:mm>"
+
+#### Scenario: Key without VIEW_POLICY_VIOLATION
+- **WHEN** the key lacks VIEW_POLICY_VIOLATION
+- **THEN** every product shows "no" under Policies
+
+### Requirement: Modes per product in the wizard
+Each product step SHALL offer Allowed / Ask / Blocked per tool group with the inherited mode pre-set, locked to Blocked with the reason when the key lacks the right, and "Skip the rest". "Apply" SHALL save connection, key, the unticked products as hidden, only the changed modes on the product node and the product tree.
+
+#### Scenario: Unticked product and changed mode
+- **WHEN** the user unticks "Nova", sets "Triage write" to Ask on "Atlas" and applies
+- **THEN** the connection is saved with "Nova" hidden and `permissions.json` holds only Triage write = Ask on the node "Atlas"
+
+### Requirement: Discover products
+"Discover products" on the page Connections SHALL open the wizard "Discover products · <connection>" at step "Products", read the product tree with the stored key and mark products that are not hidden as "already set up".
+
+#### Scenario: Existing connection
+- **WHEN** the user clicks "Discover products" for PROD with "Lab Secret 1.0" hidden
+- **THEN** "Atlas" and "Nova" show "already set up", "Lab Secret 1.0" shows "new" and can be ticked
 
 ### Requirement: Tools and permissions matrix
 "Tools & permissions" SHALL show per connection a matrix with rows for the defaults, the connection and every project of the applied product tree (placeholders greyed) and columns per tool group; tool rows override their group. Clicking a cell SHALL cycle inherited → Allowed → Ask → Blocked → inherited; inherited modes are shown faded.

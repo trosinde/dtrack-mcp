@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using DTrackMcp.Core;
 using DTrackMcp.Core.Connections;
 using DTrackMcp.Manager.Core.Mvvm;
 using DTrackMcp.Manager.Core.Services;
@@ -28,7 +29,7 @@ public sealed class MainViewModel : ObservableObject
         Permissions = new PermissionsViewModel(ctx);
         Clients = new ClientsViewModel(ctx);
         Log = new LogViewModel(ctx);
-        Wizard = new SetupWizardViewModel(ctx, new ClientsViewModel(ctx));
+        Wizard = new SetupWizardViewModel(ctx);
 
         NavItems =
         [
@@ -169,8 +170,11 @@ public sealed class MainViewModel : ObservableObject
 
         switch (Page)
         {
-            case SetupWizardViewModel w:
+            case SetupWizardViewModel w when argument is null:
                 w.StartNew();
+                break;
+            case SetupWizardViewModel w:
+                _ = DiscoverAsync(w, argument);
                 break;
             case OverviewViewModel o:
                 o.Refresh();
@@ -190,6 +194,19 @@ public sealed class MainViewModel : ObservableObject
         }
 
         return true;
+    }
+
+    /// <summary>"Discover products" for an existing connection; a failure ends up as a dialog, not an unobserved task.</summary>
+    private async Task DiscoverAsync(SetupWizardViewModel wizard, string connectionId)
+    {
+        try
+        {
+            await wizard.StartForConnectionAsync(connectionId);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ConfigurationException or IOException or UnauthorizedAccessException or TimeoutException)
+        {
+            _ctx.Dialogs.Error("Discover products", ex.Message);
+        }
     }
 
     /// <summary>Asks first: running servers are stopped for the update and the Manager restarts.</summary>

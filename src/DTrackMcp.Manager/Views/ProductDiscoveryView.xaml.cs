@@ -5,11 +5,12 @@ using DTrackMcp.Manager.Core.ViewModels;
 
 namespace DTrackMcp.Manager.Views;
 
-public partial class SetupWizardView : UserControl
+/// <summary>Setup wizard and "Discover products": Connection, Products, one step per product, Summary.</summary>
+public partial class ProductDiscoveryView : UserControl
 {
     private SetupWizardViewModel? _vm;
 
-    public SetupWizardView()
+    public ProductDiscoveryView()
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;

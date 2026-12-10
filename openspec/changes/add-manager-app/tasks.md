@@ -19,8 +19,10 @@
 
 ## 4. Setup wizard
 
-- [x] 4.1 Steps, test before Next, saves connection, key, hidden products and tree; verify `ManagerTests.Next_needs_a_passed_test_then_saves_connection_key_hidden_products_and_tree`, `ManagerTests.Duplicate_name_and_missing_key_are_refused_before_testing`
-- [x] 4.2 Product filter and placeholders; verify `ManagerTests.Filter_narrows_products_and_none_only_unticks_those`, `ManagerTests.Parent_the_key_cannot_see_is_offered_as_placeholder`
+- [x] 4.1 Steps Connection, Products, one per product, Summary; test before Next; nothing saved before Apply; verify `ManagerTests.Next_needs_a_passed_test`, `ManagerTests.Duplicate_name_and_missing_key_are_refused_before_testing`, `ManagerTests.Back_keeps_choices`
+- [x] 4.2 Discovery table with rights per tool group, filter, status and placeholders; verify `ManagerTests.Products_step_shows_the_discovery_table`, `ManagerTests.Parent_the_key_cannot_see_is_a_placeholder_row_that_cannot_be_selected`
+- [x] 4.3 Mode per tool group per product, locked without the right, Skip the rest, Apply saves connection, key, hidden products, changed modes and tree; verify `ManagerTests.Full_run_sets_up_selected_products_with_per_product_modes`, `ManagerTests.Key_without_a_right_locks_the_group_with_the_reason`, `ManagerTests.Skip_the_rest_keeps_defaults_that_follow_later_global_changes`
+- [x] 4.4 "Discover products" for an existing connection; verify `ManagerTests.Existing_connection_starts_at_products_and_marks_configured`, `ManagerTests.Discover_products_on_connections_opens_the_wizard_for_that_connection`
 
 ## 5. Tools and permissions
 

@@ -22,11 +22,11 @@ and release what the assistant may read, write or only do after your approval. F
 
 ### Connected in a minute
 
-You enter the server URL and an API key, the connection test shows the Dependency-Track version and the effective
-rights of the key, and the wizard reads your product tree as Dependency-Track holds it. You tick the products the AI
-may see; everything else stays hidden.
+You enter the server URL and an API key, the wizard finds all products the key can see and shows per tool group what
+the AI may read and write there. You choose the products to set up and the mode per tool group; everything else stays
+hidden.
 
-<img src="docs/assets/feature-products.png" width="720" alt="Setup wizard, step Products: the top-level products of the connection with ticks; Lab Secret is unticked and therefore hidden from the AI">
+<img src="docs/assets/feature-discovery.png" width="720" alt="Product discovery: the products found with the rights of the API key per tool group (Search, Findings, Policies, Triage read, Triage write) and the choice of which products to set up; Lab Secret is unticked and Nova is a placeholder the key cannot see">
 
 ### You decide what the AI may do
 
@@ -47,13 +47,14 @@ Dependency-Track.
 
 <img src="docs/assets/feature-triage.png" width="720" alt="Approval window of dtrack_copy_analysis: copy ‹not affected› from Alpha 3.1 to Alpha 3.2 with source, comment added, new assessment and the target with state before and after; Alpha 3.0 skipped">
 
-### One click for your assistant
+### Your assistant sets itself up
 
-The page “Clients” adds the server to Claude Code, Claude Desktop or VS Code/Copilot with one click and gives you the
-snippet for OpenCode in WSL – without editing JSON by hand and without an API key in any client configuration.
-Alternatively you copy a ready prompt, and the assistant sets up the server itself.
+The page “Clients” gives you a ready setup prompt for Claude Code, OpenCode (WSL), Claude Desktop and VS Code/Copilot.
+Paste it into the assistant, and it adds the server to its own configuration – with a backup of the file and without
+touching anything else. No API key and no server URL ever go into a client configuration. If you prefer, the card
+also has the `claude mcp add` command, “Write to config” or the JSON entry to copy.
 
-<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot, their setup status and the server program path">
+<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot: the setup prompt, where to paste it, the config entry and the setup status">
 
 ### Every call in the log
 
@@ -85,8 +86,9 @@ log4j-core 2.14.1?” · “Copy the assessment of CVE-2021-44832 from Alpha 3.1
    [newest release](https://github.com/trosinde/dtrack-mcp/releases/latest) and start it with a double-click. No admin
    prompt appears; the Manager then starts in the notification area of the taskbar and opens the setup wizard.
 3. **Add a connection** – enter the server URL of the Dependency-Track API server (e.g.
-   `https://dtrack.example.local`) and the API key, test the connection and choose the products the AI may see.
-4. **Connect your assistant** – in the wizard or on the page “Clients”, add the server to your assistant with one
+   `https://dtrack.example.local`) and the API key, test the connection and choose the products the AI may see and
+   the mode per tool group.
+4. **Connect your assistant** – on the page “Clients”, add the server to your assistant with one
    click and restart it.
 5. **Test** – ask your assistant: “List the Dependency-Track connections.”
 

@@ -1,108 +1,136 @@
+<div align="center">
+
 # DTrack MCP Manager
 
-Gives AI agents (Claude Code, Claude Desktop, OpenCode, VS Code / Copilot) the vulnerabilities in your
-**OWASP Dependency-Track 5.x** portfolio – across all products, releases and the product hierarchy you keep
-in Dependency-Track. The AI can research a CVE, read what is open in a release and, where you allow it,
-assess findings:
+**Dependency-Track for your AI assistant – you decide what it may do.**
 
-1. **Which products are affected?** – `dtrack_find_affected` finds every project and release that contains
-   a vulnerability, under its aliases too (CVE, GHSA, OSV …). `dtrack_find_component` does the same for a
-   component without a vulnerability ID; `dtrack_get_vulnerability` shows the details (CVSS, EPSS, KEV, CWE).
-2. **What is open in a product or release?** – `dtrack_get_hierarchy`, `dtrack_get_project_versions`,
-   `dtrack_get_findings`, `dtrack_diff_findings` (what is new since the last release) and
-   `dtrack_get_policy_violations`.
-3. **Assess** – `dtrack_get_analysis` and `dtrack_find_related_analyses` read the assessment and the same
-   vulnerability in the other versions; `dtrack_set_analysis` and `dtrack_copy_analysis` write the
-   assessment back – only where you switched writing on, always with a dry run and preview first for more
-   than one finding.
+<img src="docs/assets/hero.png" width="860" alt="Overview of DTrack MCP Manager: MCP server running, connections PROD and TEST with Dependency-Track version, key expiry, number of releases and key rights, clients Claude Code and Claude Desktop active">
 
-Plus `dtrack_list_connections` and `ping`. Every answer names the hierarchy path, e.g.
-“Atlas / Alpha / Alpha 3.2”.
+</div>
 
-The tray app **DTrack MCP Manager** is where you set it up and stay in control: connections and API keys,
-the product tree, permissions per product, approvals, MCP client setup and the activity log.
+You no longer want to click through projects, findings and analyses in OWASP Dependency-Track but simply ask – in
+Claude Code, Claude Desktop, OpenCode or VS Code with GitHub Copilot. DTrack MCP Manager connects your AI assistant to
+**Dependency-Track 5.x**: it researches a CVE across all products and releases, reads what is open in a release and,
+where you allow it, assesses findings. Your API key stays encrypted on your computer, and you decide on every product
+and release what the assistant may read, write or only do after your approval. For Windows, without admin rights.
 
-> **Status:** Phase 1 of the [concept](docs/konzept/dtrack-mcp-konzept.md) (German) – all three use cases.
-> Tested end to end against a Dependency-Track simulator and, where configured, nightly against a real
-> Dependency-Track 5.x (read only).
-> Releases ship a per-user setup with updates, a portable zip and the manual as PDF.
->
-> **[Manual](docs/manual/README.md)** – installation, connections, all tools, permissions, troubleshooting.
+> **Status:** all three use cases of the [concept](docs/konzept/dtrack-mcp-konzept.md) (German) are done. Tested end
+> to end against a Dependency-Track simulator and, where configured, nightly against a real Dependency-Track 5.x
+> (read only). Releases ship a per-user setup with updates, a portable ZIP and the manual as PDF.
 
-## What the Manager shows
+## Why DTrack MCP Manager
 
-| Page | What you do there |
-|---|---|
-| **Overview** | Server state, connections with version, key expiry and key rights, active AI sessions. |
-| **Connections** | Server URL, API key (stored encrypted, never shown again), expiry reminder, connection test with the key's effective rights. |
-| **Tools & permissions** | The product tree from Dependency-Track with **Allowed**, **Ask** or **Blocked** per tool group on every node and release; hide products from the AI; rescan and apply changes to the tree. |
-| **Activity log** | Every tool call with client, project, number of findings, duration and result; write jobs with the result per finding. Metadata only. |
-| **Clients** | Registers the server in Claude Code, Claude Desktop, VS Code and OpenCode (WSL). No API key ever goes into a client configuration. |
+### Connected in a minute
 
-More in the [manual](docs/manual/manager.md).
+You enter the server URL and an API key, the connection test shows the Dependency-Track version and the effective
+rights of the key, and the wizard reads your product tree as Dependency-Track holds it. You tick the products the AI
+may see; everything else stays hidden.
 
-## Supported Dependency-Track versions
+<img src="docs/assets/feature-products.png" width="720" alt="Setup wizard, step Products: the top-level products of the connection with ticks; Lab Secret is unticked and therefore hidden from the AI">
 
-Dependency-Track **5.x** only; 4.x is refused with a clear message. The server reads the version at every
-connection test and offers only what the instance supports (service-account API keys from 5.2). It uses
-API v2 where the instance offers the function, v1 otherwise, and always pages to the end. Details:
-[versions](docs/manual/versions.md).
+### You decide what the AI may do
 
-## Set up
+Reading is allowed, writing is blocked until you switch it on. Every tool group can be set to “Allowed”, “Ask” or
+“Blocked” – globally, per connection and on every node and release of the product tree. With “Ask”, an approval
+window appears with “Allow” and “Deny”. A mode can only restrict what the key may do in Dependency-Track, never
+extend it.
 
-1. Create an **API key** in Dependency-Track – a team key, or from 5.2 a service-account key – ideally one
-   only for this server. It needs `VIEW_PORTFOLIO`, `VIEW_VULNERABILITY` and `VIEW_POLICY_VIOLATION`; for
-   assessments also `VULNERABILITY_ANALYSIS_UPDATE`.
-2. Download `DTrackMcp-win-Setup.exe` from the GitHub Releases and run it – no admin rights; it installs
-   `DTrackMcp.Manager.exe` and `dtrack-mcp.exe` and keeps them up to date
-   ([installation](docs/manual/installation.md)). Or use the portable zip, or build it yourself.
-3. Add your connection – in **DTrack MCP Manager** (the setup wizard opens at the first start, see the
-   [manual](docs/manual/manager.md)) or on the command line; the key is read from the input and stored
-   encrypted for your Windows user (DPAPI):
+<img src="docs/assets/feature-permissions.png" width="720" alt="Page Tools & permissions with the product tree of PROD and the modes Allowed, Ask and Blocked per tool group on every node and release; at the bottom right an approval window: Claude Code wants to read findings in Atlas / Beta / Beta 1.0">
 
-   ```powershell
-   dtrack-mcp.exe connection add DTRACK https://dtrack.example.local
-   dtrack-mcp.exe connection test DTRACK
-   ```
+### Assess once, copy safely
 
-   `connection test` shows the version, the key's rights and how many projects the key can see, and
-   applies the product tree. More: `dtrack-mcp.exe connection list | set-key | hide | unhide | write | remove`.
+The assistant reads how a vulnerability was assessed in one release and copies the assessment to the other versions
+of the product. An assessment is never overwritten silently: more than one finding needs a dry run with preview
+first, the approval window shows every target with its state before and after, and a finding changed since it was
+read is skipped. Every change carries the comment “Set by &lt;user&gt; via &lt;client&gt; (DTrack MCP)” in
+Dependency-Track.
 
-4. Register the server in your MCP client – the Manager's page **Clients** does this for Claude Code,
-   Claude Desktop, VS Code and OpenCode (WSL) – or by hand, e.g. Claude Code:
+<img src="docs/assets/feature-triage.png" width="720" alt="Approval window of dtrack_copy_analysis: copy ‹not affected› from Alpha 3.1 to Alpha 3.2 with source, comment added, new assessment and the target with state before and after; Alpha 3.0 skipped">
 
-   ```powershell
-   claude mcp add --scope user dependency-track -- "C:\Path\To\dtrack-mcp.exe" --stdio
-   ```
+### One click for your assistant
 
-## Example prompts
+The page “Clients” adds the server to Claude Code, Claude Desktop or VS Code/Copilot with one click and gives you the
+snippet for OpenCode in WSL – without editing JSON by hand and without an API key in any client configuration.
+Alternatively you copy a ready prompt, and the assistant sets up the server itself.
 
-- “Which products and releases contain CVE-2021-44228?”
-- “What is open in Alpha 3.2?”
-- “What is new in Alpha 3.2 compared to 3.1?”
-- “Which projects contain log4j-core 2.14.1?”
-- “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
+<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot, their setup status and the server program path">
 
-## Safety
+### Every call in the log
 
-- Read only unless you switch writing on: the group **Triage write** starts as **Blocked**. Set it to
-  **Ask** (or **Allowed**) per product in the Manager; it then holds for every release below. The only write
-  is the analysis of a finding (`PUT /api/v1/analysis`); all other calls are GET.
-- An assessment is never overwritten silently: more than one finding needs a dry run with preview first,
-  a finding changed since it was read is skipped and reported, a job holds at most 100 findings
-  (adjustable).
-- Every change carries a comment “Set by &lt;user&gt; via &lt;client&gt; (DTrack MCP) · &lt;date time&gt;” in the finding's history,
-  because a shared API key cannot tell Dependency-Track who decided (switchable per connection).
-- The API key is never shown to the AI, never written to logs or client configurations.
-- Every tool group can be **Allowed**, **Ask** or **Blocked** – globally, per connection and on every level
-  of the product tree. A mode can only restrict what the key may do in Dependency-Track, never extend it.
-  Products can be hidden from the AI completely.
-- Every call is logged (metadata only: no API key, no comment or details text) under
-  `%LOCALAPPDATA%\DTrackMcpData\logs`; write jobs under `jobs`.
+Every tool call is in the activity log – client, tool, connection, project, number of findings, duration and result,
+and for write jobs the result per finding. Metadata only, never your API key and never comment or details texts.
 
-Developers: [developer documentation](docs/developer.md). Structure and process follow the template
-trosinde/SonarQube-mcp.
+<img src="docs/assets/feature-log.png" width="720" alt="Activity log with tool calls of Claude Code and Claude Desktop on PROD and TEST: results OK, a timeout, denied by the user and blocked for a hidden release">
 
-## Licence
+## Before and after
 
-[MIT](LICENSE)
+**Before:** a new CVE is published. Search it in Dependency-Track, check the GHSA alias too, open every affected
+project, note product, release and analysis state, and type up a list.
+
+**After:** one question to the assistant:
+
+```text
+Which products and releases contain CVE-2021-44228?
+```
+
+More questions: “What is open in Alpha 3.2?” · “What is new in Alpha 3.2 compared to 3.1?” · “Which projects contain
+log4j-core 2.14.1?” · “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
+
+## Get started
+
+1. **Create an API key** in Dependency-Track – a team key, or from 5.2 a service-account key – ideally one only for
+   this server. It needs `VIEW_PORTFOLIO`, `VIEW_VULNERABILITY` and `VIEW_POLICY_VIOLATION`; for assessments also
+   `VULNERABILITY_ANALYSIS_UPDATE`.
+2. **Download and install** – download `DTrackMcp-win-Setup.exe` from the
+   [newest release](https://github.com/trosinde/dtrack-mcp/releases/latest) and start it with a double-click. No admin
+   prompt appears; the Manager then starts in the notification area of the taskbar and opens the setup wizard.
+3. **Add a connection** – enter the server URL of the Dependency-Track API server (e.g.
+   `https://dtrack.example.local`) and the API key, test the connection and choose the products the AI may see.
+4. **Connect your assistant** – in the wizard or on the page “Clients”, add the server to your assistant with one
+   click and restart it.
+5. **Test** – ask your assistant: “List the Dependency-Track connections.”
+
+It also works without installing: extract `DTrackMcp-<version>-portable.zip` into a folder of its own and start
+`DTrackMcp.Manager.exe` (without automatic updates). Connections can also be set up on the command line:
+
+```powershell
+dtrack-mcp.exe connection add DTRACK https://dtrack.example.local
+dtrack-mcp.exe connection test DTRACK
+```
+
+Windows shows “Windows protected your PC”, or a company policy blocks the program? The chapter
+[Installation](docs/manual/03-installation.md) of the manual describes what to do.
+
+## Learn more
+
+- **Manual** – as PDF `DTrackMcp-Manual-<version>.pdf` in the
+  [newest release](https://github.com/trosinde/dtrack-mcp/releases/latest) and in the program folder;
+  source in [docs/manual](docs/manual/index.md)
+- **Tools** – all tools with parameters, example prompts and answers: [manual, chapter Tools](docs/manual/07-tools.md)
+- **Dependency-Track versions** – 5.x only, API v1 and v2: [Requirements](docs/manual/02-requirements.md#dependency-track)
+- **Security and data** – [Permissions and approvals](docs/manual/06-permissions-and-approvals.md) ·
+  [Log and data](docs/manual/08-log-and-data.md)
+- **Development** – architecture, build, tests and release: [docs/development.md](docs/development.md)
+
+## Roadmap
+
+Done:
+
+- **MCP server** – server for Dependency-Track 5.x, API v1 and v2, paging to the end, API keys encrypted (DPAPI)
+- **Search** – affected products and releases per vulnerability, aliases included, and per component
+- **Findings** – product tree, versions, findings per release, differences between releases, policy violations
+- **Triage** – read assessments and write them back with dry run, preview, approval and attribution comment
+- **Tool permissions** – “Allowed”, “Ask”, “Blocked” per group and tool on every level of the product tree, with
+  approval window and hidden projects
+- **Tray manager** – connections, API keys, product tree, permissions, approvals, clients and activity log without JSON
+- **Windows packages** – per-user setup with updates without admin rights, portable ZIP, signed releases with
+  checksums, manual as PDF
+
+Every change is first described in [`openspec/changes/`](openspec/changes) and then implemented – see
+[Development](docs/development.md#specs).
+
+## Project
+
+Privacy: everything stays on your computer – API key encrypted, no telemetry, the Manager only talks to your
+Dependency-Track and to the update source.
+· [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · License: [MIT](LICENSE)

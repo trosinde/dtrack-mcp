@@ -2,7 +2,7 @@
   <!--
     Dev tool, not shipped and not in DTrackMcp.sln: renders the real WPF views of the Manager with placeholder
     data to PNG files for the manual and the README. Windows only; run it from the repository root with
-    dotnet run (project tools/Screenshots, configuration Release). See docs/developer.md.
+    dotnet run (project tools/Screenshots, configuration Release). See docs/development.md.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

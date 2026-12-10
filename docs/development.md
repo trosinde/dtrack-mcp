@@ -1,4 +1,4 @@
-# Developer documentation
+# Development
 
 ## Architecture
 
@@ -115,8 +115,8 @@ stdout belongs to the MCP transport; the server writes diagnostics only to stder
 
 1. restore, build, unit tests
 2. `dotnet publish` of `dtrack-mcp.exe` and `DTrackMcp.Manager.exe` self-contained (win-x64) into one folder
-3. the manual as PDF (`build/Build-Manual.ps1`: `build/ManualBuilder` joins `docs/manual/README.md` and the
-   chapters it links into one HTML, headless Edge prints it)
+3. the manual as PDF (`build/Build-Manual.ps1`: `build/ManualBuilder` joins `docs/manual/index.md` (title page, up to
+   “## Contents”) and the chapters `docs/manual/NN-*.md` in number order into one HTML, headless Edge prints it)
 4. signing with signtool (certificate from the secrets `SIGNING_PFX_BASE64` / `SIGNING_PFX_PASSWORD`, imported
    for the build only), then the portable zip and `vpk pack` (per-user setup, update files)
 5. `build/Test-ReleaseSignatures.ps1` checks the setup and every EXE in the full package and the zip
@@ -136,8 +136,18 @@ tampered copies that must fail. `build/Setup-Repository.ps1` creates the self-si
 ### Screenshots
 
 `tools/Screenshots` renders the real WPF views with placeholder data (`Fixture.cs`) to
-`docs/manual/images/*.png` and `docs/assets/hero.png`. `screenshots.yml` runs it on a Windows runner for every
-PR that touches the Manager and uploads the pictures as artifact; commit them from there when the UI changed.
+`docs/manual/images/*.png` for the manual and `docs/assets/*.png` for the README (`hero.png` and the `feature-*.png`
+pictures: copies of manual pictures, and Tools & permissions with the approval window in front). The list of files is
+at the top of `tools/Screenshots/Program.cs`; [docs/manual/images/README.md](manual/images/README.md) describes the
+pictures. `screenshots.yml` runs it on a Windows runner for every PR that touches the Manager and uploads the pictures
+as artifact; commit them from there when the UI changed.
+
+## Manual
+
+The user manual is in `docs/manual/`: `index.md` (title page and contents) and the chapters `01-overview.md` …
+`11-reference.md`. `build/ManualBuilder` picks up every `NN-name.md` in number order, so a new chapter needs a
+number and a line in the contents of `index.md`. Links between chapters (`07-tools.md#limits`) become anchors in
+the PDF; avoid linking to headings with a dot in them, because GitHub and the PDF build different anchors for those.
 
 ## Specs
 

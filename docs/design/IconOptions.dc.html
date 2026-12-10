@@ -12,68 +12,88 @@
 <style>
 body{margin:0}
 a{color:#2F43C8}a:hover{color:#1F2E99}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#202020;color:#E6E6E6;font-size:12px}
+.bar.light{background:#EEF1F5;color:#3A4A5C;border:1px solid #D6DCE3}
 </style>
 </helmet>
-<div style="width: 1280px; height: 920px; box-sizing: border-box; padding: 48px 56px; background: #F6F7F9; color: #16181D; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 28px;">
+<div style="width: 1280px; height: 920px; box-sizing: border-box; padding: 44px 56px; background: #F6F7F9; color: #16181D; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 24px;">
 <div style="display: flex; flex-direction: column; gap: 6px;">
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700;">Icon-Optionen ohne Schild</h1>
-<p style="margin: 0; font-size: 15px; color: #5B6270;">Alle in Blau #2F43C8. Jeweils App-Icon und Tray-Icon in 24 px auf dunkler Taskleiste.</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700;">Icon-Optionen – unterscheidbar von SonarQube</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6270;">Jede Option neben dem SonarQube-Tray-Icon (S) in echter Grösse, 16 px, auf dunkler und heller Taskleiste. Andere Form und andere Farbe statt blaues Quadrat mit Lupe.</p>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;">
 
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 1"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><polygon points="52,20 80,36 80,68 52,84 24,68 24,36" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"></polygon><path d="M39 53 L48 62 L66 43" fill="none" stroke="#7FE3B4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><polygon points="52,16 84,34 84,70 52,88 20,70 20,34" fill="#FFFFFF"></polygon><path d="M38 53 L48 63 L67 42" fill="none" stroke="#2F43C8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; border: 2px solid #6B3FD4;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Option A"><polygon points="52,4 94,28 94,76 52,100 10,76 10,28" fill="#6B3FD4"></polygon><path d="M52 40 V52 H34 V62 M52 52 H70 V62" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="52" cy="32" r="10" fill="#FFFFFF"></circle><circle cx="34" cy="70" r="10" fill="#FFFFFF"></circle><circle cx="70" cy="70" r="10" fill="#7FE3B4"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><polygon points="52,2 98,28 98,76 52,102 6,76 6,28" fill="#8B63F0"></polygon><circle cx="52" cy="30" r="14" fill="#FFFFFF"></circle><circle cx="32" cy="72" r="14" fill="#FFFFFF"></circle><circle cx="72" cy="72" r="14" fill="#7FE3B4"></circle></svg></div>
+<div class="bar light"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><polygon points="52,2 98,28 98,76 52,102 6,76 6,28" fill="#6B3FD4"></polygon><circle cx="52" cy="30" r="14" fill="#FFFFFF"></circle><circle cx="32" cy="72" r="14" fill="#FFFFFF"></circle><circle cx="72" cy="72" r="14" fill="#7FE3B4"></circle></svg></div>
 </div>
-<strong style="font-size: 16px;">1 · Geprüfte Komponente</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Sechseck = Paket aus der SBOM, Haken = bewertet. In der Taskleiste am deutlichsten.</p>
 </div>
-
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 2"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><polygon points="52,18 82,35 82,69 52,86 22,69 22,35" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"></polygon><path d="M52 44 V50 H42 V56 M52 50 H62 V56" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="52" cy="40" r="6" fill="#FFFFFF"></circle><circle cx="42" cy="62" r="6" fill="#FFFFFF"></circle><circle cx="62" cy="62" r="6" fill="#7FE3B4"></circle></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><polygon points="52,16 84,34 84,70 52,88 20,70 20,34" fill="#FFFFFF"></polygon><circle cx="52" cy="52" r="13" fill="#2F43C8"></circle></svg></div>
-</div>
-<strong style="font-size: 16px;">2 · Paket mit Produktbaum</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Der Baum aus dem bisherigen Logo, aber im Sechseck statt im Schild.</p>
+<strong style="font-size: 16px;">A · Violettes Sechseck mit Produktbaum</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Andere Form, andere Farbe. Der Baum bleibt als Idee, im Tray drei Punkte, einer grün.</p>
 </div>
 
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 3"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><path d="M52 34 V48 H32 V62 M52 48 H72 V62" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="52" cy="28" r="10" fill="#FFFFFF"></circle><circle cx="32" cy="72" r="10" fill="#FFFFFF"></circle><circle cx="72" cy="72" r="10" fill="#7FE3B4"></circle></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><path d="M52 34 V50 H30 V64 M52 50 H74 V64" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="52" cy="26" r="14" fill="#FFFFFF"></circle><circle cx="30" cy="74" r="14" fill="#FFFFFF"></circle><circle cx="74" cy="74" r="14" fill="#7FE3B4"></circle></svg></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Option B"><circle cx="52" cy="52" r="50" fill="#0F7B6C"></circle><path d="M52 40 V52 H34 V62 M52 52 H70 V62" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="52" cy="32" r="10" fill="#FFFFFF"></circle><circle cx="34" cy="70" r="10" fill="#FFFFFF"></circle><circle cx="70" cy="70" r="10" fill="#7FE3B4"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#14A38F"></circle><circle cx="52" cy="30" r="14" fill="#FFFFFF"></circle><circle cx="32" cy="72" r="14" fill="#FFFFFF"></circle><circle cx="72" cy="72" r="14" fill="#C8F5E1"></circle></svg></div>
+<div class="bar light"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F7B6C"></circle><circle cx="52" cy="30" r="14" fill="#FFFFFF"></circle><circle cx="32" cy="72" r="14" fill="#FFFFFF"></circle><circle cx="72" cy="72" r="14" fill="#7FE3B4"></circle></svg></div>
 </div>
-<strong style="font-size: 16px;">3 · Produktbaum pur</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Nur die Hierarchie, grünes Blatt = bewertetes Release. Sehr reduziert.</p>
 </div>
-
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 4"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><path d="M38 36 L27 50 M38 36 L49 50" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path><circle cx="38" cy="30" r="7" fill="#FFFFFF"></circle><circle cx="26" cy="56" r="7" fill="#FFFFFF"></circle><circle cx="50" cy="56" r="7" fill="#7FE3B4"></circle><circle cx="64" cy="64" r="15" fill="none" stroke="#FFFFFF" stroke-width="6"></circle><path d="M75 75 L85 85" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><circle cx="46" cy="46" r="22" fill="none" stroke="#FFFFFF" stroke-width="11"></circle><path d="M62 62 L80 80" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"></path></svg></div>
-</div>
-<strong style="font-size: 16px;">4 · Suche im Produktbaum</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Betont das Finden betroffener Produkte zu einer CVE.</p>
+<strong style="font-size: 16px;">B · Petrolfarbener Kreis mit Produktbaum</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Runde Form statt Quadrat. Ruhig, aber im Tray klar anders.</p>
 </div>
 
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 5"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><path d="M52 24 L80 38 L52 52 L24 38 Z" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"></path><path d="M24 52 L52 66 L80 52" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M24 66 L52 80 L80 66" fill="none" stroke="#7FE3B4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><path d="M52 18 L86 36 L52 54 L18 36 Z" fill="#FFFFFF"></path><path d="M18 58 L52 76 L86 58" fill="none" stroke="#7FE3B4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Option C"><rect x="2" y="2" width="100" height="100" rx="22" fill="#1F2937"></rect><path d="M52 22 L84 38 L52 54 L20 38 Z" fill="#FFFFFF"></path><path d="M20 52 L52 68 L84 52" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M20 66 L52 82 L84 66" fill="none" stroke="#7FE3B4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><path d="M52 6 L98 30 L52 54 L6 30 Z" fill="#FFFFFF"></path><path d="M6 52 L52 76 L98 52" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M6 74 L52 98 L98 74" fill="none" stroke="#7FE3B4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div class="bar light"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#1F2937"></rect><path d="M52 16 L88 34 L52 52 L16 34 Z" fill="#FFFFFF"></path><path d="M16 62 L52 80 L88 62" fill="none" stroke="#7FE3B4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
 </div>
-<strong style="font-size: 16px;">5 · Komponenten-Stapel</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Schichten = Abhängigkeiten eines Produkts, unterste grün = geprüft.</p>
+</div>
+<strong style="font-size: 16px;">C · Komponenten-Stapel</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Schichten = Abhängigkeiten. Im dunklen Tray ohne Hintergrund, nur die Rauten.</p>
 </div>
 
-<div style="background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(22,24,29,0.06);">
-<div style="display: flex; align-items: flex-end; gap: 24px;">
-<svg width="112" height="112" viewBox="0 0 104 104" role="img" aria-label="Option 6"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><text x="50" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="44" fill="#FFFFFF">DT</text><circle cx="80" cy="25" r="8" fill="#7FE3B4"></circle></svg>
-<div style="padding: 8px; border-radius: 8px; background: #20232A;"><svg width="24" height="24" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><text x="52" y="72" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="56" fill="#FFFFFF">DT</text></svg></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Option D"><polygon points="52,4 94,28 94,76 52,100 10,76 10,28" fill="#0F7B6C"></polygon><path d="M32 54 L46 68 L74 38" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><polygon points="52,2 98,28 98,76 52,102 6,76 6,28" fill="#14A38F"></polygon><path d="M28 54 L46 72 L78 36" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div class="bar light"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><polygon points="52,2 98,28 98,76 52,102 6,76 6,28" fill="#0F7B6C"></polygon><path d="M28 54 L46 72 L78 36" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
 </div>
-<strong style="font-size: 16px;">6 · Monogramm DT</strong>
-<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Schlicht und eindeutig. In 16 px nur noch knapp lesbar.</p>
+</div>
+<strong style="font-size: 16px;">D · Sechseck mit Haken</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Geprüfte Komponente. Am einfachsten, in 16 px sehr klar.</p>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Option E"><circle cx="52" cy="52" r="50" fill="#6B3FD4"></circle><text x="52" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="44" fill="#FFFFFF">DT</text></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#8B63F0"></circle><text x="52" y="72" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="54" fill="#FFFFFF">DT</text></svg></div>
+<div class="bar light"><span style="flex: 1;">S / neu</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#6B3FD4"></circle><text x="52" y="72" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="54" fill="#FFFFFF">DT</text></svg></div>
+</div>
+</div>
+<strong style="font-size: 16px;">E · Violetter Kreis mit «DT»</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Eindeutig benannt, aber in 16 px nur knapp lesbar.</p>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; opacity: 0.6;">
+<div style="display: flex; align-items: center; gap: 20px;">
+<svg width="88" height="88" viewBox="0 0 104 104" role="img" aria-label="Bisheriges Icon"><rect x="2" y="2" width="100" height="100" rx="26" fill="#2F43C8"></rect><path d="M38 36 L27 50 M38 36 L49 50" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path><circle cx="38" cy="30" r="7" fill="#FFFFFF"></circle><circle cx="26" cy="56" r="7" fill="#FFFFFF"></circle><circle cx="50" cy="56" r="7" fill="#7FE3B4"></circle><circle cx="64" cy="64" r="15" fill="none" stroke="#FFFFFF" stroke-width="6"></circle><path d="M75 75 L85 85" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+<div class="bar"><span style="flex: 1;">S / bisher</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2B88D8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><circle cx="46" cy="46" r="22" fill="none" stroke="#FFFFFF" stroke-width="11"></circle><path d="M62 62 L80 80" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"></path></svg></div>
+<div class="bar light"><span style="flex: 1;">S / bisher</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#005FB8"></rect><rect x="5" y="5" width="5" height="5" rx="1" fill="#FFFFFF"></rect><rect x="5" y="12" width="5" height="5" rx="1" fill="#FFFFFF" fill-opacity=".6"></rect><circle cx="16" cy="15" r="3.6" fill="none" stroke="#FFFFFF" stroke-width="2"></circle></svg><svg width="16" height="16" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="22" fill="#2F43C8"></rect><circle cx="46" cy="46" r="22" fill="none" stroke="#FFFFFF" stroke-width="11"></circle><path d="M62 62 L80 80" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"></path></svg></div>
+</div>
+</div>
+<strong style="font-size: 16px;">Bisher · Baum mit Lupe</strong>
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.45;">Zum Vergleich: blaues Quadrat mit Lupe, im Tray kaum von SonarQube zu unterscheiden.</p>
 </div>
 
 </div>

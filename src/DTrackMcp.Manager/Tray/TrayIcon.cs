@@ -76,8 +76,10 @@ public sealed class TrayIcon : IDisposable
         _icon.ShowBalloonTip(8000, title, text, warning ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);
 
     /// <summary>
-    /// The logo: a blue tile with fading matrix cells and a lens. The tray variant is the simplified
-    /// 16 px glyph with a status dot (yellow, red) or grey with pause bars when stopped.
+    /// The logo: a violet hexagon (a component) holding the product tree, one leaf green (an assessed
+    /// release). Hexagon and colour keep it apart from the square SonarQube MCP icon in the tray. The tray
+    /// variant is the simplified 16 px glyph (hexagon and three dots) with a status dot (yellow, red), or
+    /// grey with pause bars when stopped.
     /// </summary>
     public static Icon CreateIcon(TrayState state, int size, bool tray)
     {
@@ -87,42 +89,39 @@ public sealed class TrayIcon : IDisposable
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
             var s = size / 24f;
-            var tile = state == TrayState.Stopped ? Color.FromArgb(0x8A, 0x8A, 0x8A) : Color.FromArgb(0x2F, 0x43, 0xC8);
+            var tile = state == TrayState.Stopped ? Color.FromArgb(0x8A, 0x90, 0x9C) : Color.FromArgb(0x6B, 0x3F, 0xD4);
+            var leaf = Color.FromArgb(0x7F, 0xE3, 0xB4);
             using (var bg = new SolidBrush(tile))
             {
-                g.FillPath(bg, Rounded(1 * s, 1 * s, 22 * s, 22 * s, 5 * s));
+                g.FillPolygon(bg, Hexagon(s, tray ? 11.3f : 10.8f));
             }
 
-            void Cell(float x, float y, float w, int alpha)
+            void Dot(float cx, float cy, float r, Color color)
             {
-                using var b = new SolidBrush(Color.FromArgb(alpha, Color.White));
-                g.FillPath(b, Rounded(x * s, y * s, w * s, w * s, 1 * s));
+                using var b = new SolidBrush(color);
+                g.FillEllipse(b, (cx - r) * s, (cy - r) * s, 2 * r * s, 2 * r * s);
             }
 
-            using var pen = new Pen(Color.White, (tray ? 2f : 1.8f) * s) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            if (tray)
+            if (state == TrayState.Stopped)
             {
-                Cell(5, 5, 5, 255);
-                Cell(5, 12, 5, 153);
-                if (state == TrayState.Stopped)
-                {
-                    using var bar = new SolidBrush(Color.White);
-                    g.FillRectangle(bar, 13 * s, 12 * s, 2 * s, 7 * s);
-                    g.FillRectangle(bar, 17 * s, 12 * s, 2 * s, 7 * s);
-                }
-                else
-                {
-                    g.DrawEllipse(pen, (16 - 3.6f) * s, (15 - 3.6f) * s, 7.2f * s, 7.2f * s);
-                }
+                using var bar = new SolidBrush(Color.White);
+                g.FillRectangle(bar, 9 * s, 8 * s, 2.2f * s, 8 * s);
+                g.FillRectangle(bar, 12.8f * s, 8 * s, 2.2f * s, 8 * s);
+            }
+            else if (tray)
+            {
+                Dot(12, 6.9f, 3.2f, Color.White);
+                Dot(7.4f, 16.6f, 3.2f, Color.White);
+                Dot(16.6f, 16.6f, 3.2f, leaf);
             }
             else
             {
-                Cell(5, 5, 4, 255);
-                Cell(10, 5, 4, 179);
-                Cell(5, 10, 4, 179);
-                Cell(5, 15, 4, 115);
-                g.DrawEllipse(pen, (15.5f - 3.6f) * s, (15.5f - 3.6f) * s, 7.2f * s, 7.2f * s);
-                g.DrawLine(pen, 18.2f * s, 18.2f * s, 20.5f * s, 20.5f * s);
+                using var pen = new Pen(Color.White, 1.4f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+                g.DrawLines(pen, [new PointF(12 * s, 9.2f * s), new PointF(12 * s, 12 * s)]);
+                g.DrawLines(pen, [new PointF(7.8f * s, 14.3f * s), new PointF(7.8f * s, 12 * s), new PointF(16.2f * s, 12 * s), new PointF(16.2f * s, 14.3f * s)]);
+                Dot(12, 7.4f, 2.3f, Color.White);
+                Dot(7.8f, 16.2f, 2.3f, Color.White);
+                Dot(16.2f, 16.2f, 2.3f, leaf);
             }
 
             if (state is TrayState.Attention or TrayState.Error)
@@ -152,15 +151,17 @@ public sealed class TrayIcon : IDisposable
         }
     }
 
-    private static GraphicsPath Rounded(float x, float y, float w, float h, float r)
+    /// <summary>A pointy-top hexagon centred in the 24-unit grid.</summary>
+    private static PointF[] Hexagon(float s, float r)
     {
-        var p = new GraphicsPath();
-        p.AddArc(x, y, 2 * r, 2 * r, 180, 90);
-        p.AddArc(x + w - 2 * r, y, 2 * r, 2 * r, 270, 90);
-        p.AddArc(x + w - 2 * r, y + h - 2 * r, 2 * r, 2 * r, 0, 90);
-        p.AddArc(x, y + h - 2 * r, 2 * r, 2 * r, 90, 90);
-        p.CloseFigure();
-        return p;
+        var points = new PointF[6];
+        for (var i = 0; i < 6; i++)
+        {
+            var angle = Math.PI / 180 * (60 * i - 90);
+            points[i] = new PointF((float)(12 + r * Math.Cos(angle)) * s, (float)(12 + r * Math.Sin(angle)) * s);
+        }
+
+        return points;
     }
 
     [DllImport("user32.dll", SetLastError = true)]

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Lets the Linux CI job and local builds compile the WPF project; it only runs on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DTrackMcp.Manager</AssemblyName>
+    <RootNamespace>DTrackMcp.Manager</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>DTrackMcp.Manager.Program</StartupObject>
+    <!-- WPF0001: ThemeMode (Fluent) is marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WPF and WinForms both define Application, MessageBox, ...; keep WPF's. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Per-user setup and updates from GitHub Releases (OpenSpec change add-windows-packaging). -->
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DTrackMcp.Core\DTrackMcp.Core.csproj" />
+    <ProjectReference Include="..\DTrackMcp.Manager.Core\DTrackMcp.Manager.Core.csproj" />
+    <!-- dtrack-mcp.exe is shipped next to the Manager. -->
+    <ProjectReference Include="..\DTrackMcp.Server\DTrackMcp.Server.csproj" />
+  </ItemGroup>
+</Project>

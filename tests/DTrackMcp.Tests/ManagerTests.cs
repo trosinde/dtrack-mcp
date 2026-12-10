@@ -269,6 +269,27 @@ public class ClientSetupTests
     };
 
     [Fact]
+    public async Task Every_client_card_shows_a_setup_prompt_to_copy_first()
+    {
+        await using var m = new ManagerHarness();
+        var vm = new ClientsViewModel(m.Ctx);
+        Assert.Equal(4, vm.Cards.Count);
+        foreach (var card in vm.Cards)
+        {
+            Assert.Equal(m.Ctx.Clients.Prompt(card.Kind), card.Prompt);
+            Assert.StartsWith("Paste into ", card.PromptTarget, StringComparison.Ordinal);
+            var first = card.Actions[0];
+            Assert.Equal(("Copy prompt", true), (first.Text, first.IsPrimary));
+            first.Command.Execute(null);
+            Assert.Equal(card.Prompt, m.Dialogs.Clipboard);
+            Assert.DoesNotContain("odt_", card.Prompt, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("claude mcp add --scope user dependency-track", vm.Cards[0].Prompt);
+        Assert.Contains("Claude Code", vm.Cards.First(c => c.Kind == ClientKind.ClaudeDesktop).PromptTarget);
+    }
+
+    [Fact]
     public void Write_keeps_other_entries_and_backs_up()
     {
         using var dir = new TempDir();

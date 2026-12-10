@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dev tool, not shipped and not in DTrackMcp.sln: renders the real WPF views of the Manager with placeholder
+    data to PNG files for the manual and the README. Windows only; run it from the repository root with
+    dotnet run (project tools/Screenshots, configuration Release). See docs/developer.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DTrackMcp.Screenshots</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- WPF0001: ThemeMode (Fluent) is marked experimental, as in the Manager. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DTrackMcp.Core\DTrackMcp.Core.csproj" />
+    <ProjectReference Include="..\..\src\DTrackMcp.Manager.Core\DTrackMcp.Manager.Core.csproj" />
+    <ProjectReference Include="..\..\src\DTrackMcp.Manager\DTrackMcp.Manager.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Same in-memory Dependency-Track (sample portfolio, UUIDs) as the unit tests; FakeDTrack.cs needs no other test file. -->
+    <Compile Include="..\..\tests\DTrackMcp.Tests\FakeDTrack.cs" Link="FakeDTrack.cs" />
+  </ItemGroup>
+</Project>

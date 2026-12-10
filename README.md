@@ -17,7 +17,7 @@ assess findings:
    than one finding.
 
 Plus `dtrack_list_connections` and `ping`. Every answer names the hierarchy path, e.g.
-“Balances / XPR / XPR 3.2”.
+“Atlas / Alpha / Alpha 3.2”.
 
 The tray app **DTrack MCP Manager** is where you set it up and stay in control: connections and API keys,
 the product tree, permissions per product, approvals, MCP client setup and the activity log.
@@ -78,10 +78,10 @@ API v2 where the instance offers the function, v1 otherwise, and always pages to
 ## Example prompts
 
 - “Which products and releases contain CVE-2021-44228?”
-- “What is open in XPR 3.2?”
-- “What is new in XPR 3.2 compared to 3.1?”
+- “What is open in Alpha 3.2?”
+- “What is new in Alpha 3.2 compared to 3.1?”
 - “Which projects contain log4j-core 2.14.1?”
-- “Copy the assessment of CVE-2021-44832 from XPR 3.1 to all versions of XPR.”
+- “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
 
 ## Safety
 

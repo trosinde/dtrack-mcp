@@ -13,7 +13,8 @@ workflows and process: trosinde/AzDO-mcp and trosinde/SonarQube-mcp.
 - API keys only DPAPI-encrypted (CurrentUser). Never in plain text on disk, in logs, in tool results, in
   client configs, in tests or in commits. Error texts go through `SecretScrubber`.
 - No real API keys, server URLs, names or customer data in code, tests, docs or commits.
-  Use placeholders: `https://dtrack.example.local`, "Max Muster".
+  Use placeholders: `https://dtrack.example.local`, "Max Muster". No real product or product-line names either:
+  the sample portfolio is Atlas / Alpha / Beta, Nova / Gamma and "Lab Secret".
 - The only write is the analysis (assessment) of a finding: `PUT /api/v1/analysis`, called only from the code of
   `dtrack_set_analysis` / `dtrack_copy_analysis`; `WriteGuardTests` checks this. Read tools call GET endpoints only.
 - Dependency-Track 5.x only. Always page to the end (v5 returns 100 entries per page by default).
@@ -60,5 +61,5 @@ Outside Windows API keys come from `DTRACKMCP_KEY_<CONNECTION>`.
 - C# latest, nullable on, warnings are errors.
 - Everything in English: user-facing strings, server messages, docs, code and commits (the concept stays German).
 - Terms: connection = one Dependency-Track instance; project = one Dependency-Track project; node = a parent
-  project; leaf = a project without children (holds SBOM and findings); path = "Balances / XPR / XPR 3.2".
+  project; leaf = a project without children (holds SBOM and findings); path = "Atlas / Alpha / Alpha 3.2".
 - Small thematic commits, English messages.

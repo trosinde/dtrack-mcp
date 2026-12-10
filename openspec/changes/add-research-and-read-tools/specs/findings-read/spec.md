@@ -11,8 +11,8 @@
 `dtrack_get_project_versions` SHALL take `project` (product name, node path or UUID) and list all versions of that product, or all leaves under the node, newest first, with path, version, UUID, active, latest flag, last SBOM import and findings per severity.
 
 #### Scenario: Product name
-- **WHEN** `dtrack_get_project_versions` is called with `project` "XPR"
-- **THEN** the summary reads "XPR: <n> versions (<k> active), newest first."
+- **WHEN** `dtrack_get_project_versions` is called with `project` "Alpha"
+- **THEN** the summary reads "Alpha: <n> versions (<k> active), newest first."
 
 ### Requirement: Findings of a leaf or a node
 `dtrack_get_findings` SHALL take `project` (leaf or node) and return the findings of the leaf or of all leaves under the node, sorted by severity, then EPSS, then vulnerability ID. It SHALL filter by `severity`, by `state` (several allowed; "open" means NOT_SET and IN_TRIAGE) and by `includeSuppressed` (default false).
@@ -51,7 +51,7 @@ Findings answers SHALL be paged with `page` at `FindingsPageSize` (default 200) 
 `dtrack_diff_findings` SHALL take two leaves `from` and `to` and return new, gone and unchanged findings, matching on vulnerability and component (any component version). For unchanged findings it MUST show state and suppression on both sides and `sameAnalysis`. `includeSuppressed` defaults to true. A node or the same project twice MUST be refused.
 
 #### Scenario: Release 3.1 to 3.2
-- **WHEN** `dtrack_diff_findings` is called with `from` "XPR 3.1" and `to` "XPR 3.2"
+- **WHEN** `dtrack_diff_findings` is called with `from` "Alpha 3.1" and `to` "Alpha 3.2"
 - **THEN** the summary reads "<from path> → <to path>: <a> new, <b> gone, <c> unchanged (<d> with a different analysis)."
 
 #### Scenario: Node given

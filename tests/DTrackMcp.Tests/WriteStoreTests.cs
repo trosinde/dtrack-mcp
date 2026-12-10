@@ -8,7 +8,7 @@ public sealed class PreviewStoreTests
     {
         Id = id,
         Tool = "dtrack_set_analysis",
-        Phrase = "set ‹not affected› for CVE-2021-44832 in Balances / XPR / XPR 3.2",
+        Phrase = "set ‹not affected› for CVE-2021-44832 in Atlas / Alpha / Alpha 3.2",
         ConnectionId = "c1",
         ConnectionName = "PROD",
         CreatedAt = now,
@@ -55,11 +55,11 @@ public sealed class JobStoreTests
             Client = "Claude Code",
             User = "mmuster",
             Tool = "dtrack_copy_analysis",
-            Summary = "copy ‹not affected› for CVE-2021-44832 from XPR 3.1 to 2 versions of XPR",
+            Summary = "copy ‹not affected› for CVE-2021-44832 from Alpha 3.1 to 2 versions of Alpha",
             Findings =
             [
-                new JobFinding("c1:v1", "Balances / XPR / XPR 3.2", "CVE-2021-44832", "org.apache.logging.log4j:log4j-core@2.17.1", WriteResult.Done, null, "IN_TRIAGE", "NOT_AFFECTED"),
-                new JobFinding("c2:v1", "Balances / XPR / XPR 3.0", "CVE-2021-44832", "org.apache.logging.log4j:log4j-core@2.14.1", WriteResult.Skipped, WriteReasons.AlreadyAssessed, "EXPLOITABLE"),
+                new JobFinding("c1:v1", "Atlas / Alpha / Alpha 3.2", "CVE-2021-44832", "org.apache.logging.log4j:log4j-core@2.17.1", WriteResult.Done, null, "IN_TRIAGE", "NOT_AFFECTED"),
+                new JobFinding("c2:v1", "Atlas / Alpha / Alpha 3.0", "CVE-2021-44832", "org.apache.logging.log4j:log4j-core@2.14.1", WriteResult.Skipped, WriteReasons.AlreadyAssessed, "EXPLOITABLE"),
             ],
         };
         store.Save(job);
@@ -68,7 +68,7 @@ public sealed class JobStoreTests
         var loaded = store.Get("j-0419aaaa")!;
         Assert.Equal((1, 1, 0), (loaded.Done, loaded.Skipped, loaded.Failed));
         Assert.Equal("mmuster", loaded.User);
-        Assert.Equal(["Balances / XPR / XPR 3.0", "Balances / XPR / XPR 3.2"], loaded.Projects);
+        Assert.Equal(["Atlas / Alpha / Alpha 3.0", "Atlas / Alpha / Alpha 3.2"], loaded.Projects);
         Assert.Equal(2, store.List().Count);
         Assert.Null(store.Get("../secrets"));
 

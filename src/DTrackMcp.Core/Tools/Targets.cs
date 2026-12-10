@@ -12,7 +12,7 @@ internal sealed record TargetSet(TreeView Tree, IReadOnlyList<ProjectNode> Leave
     public IReadOnlyList<string> Paths => Leaves.Select(l => Tree.PathOf(l.Uuid)).ToList();
 }
 
-/// <summary>Resolves project references ("Balances / XPR", "XPR 3.2", a UUID) and applies permissions per project.</summary>
+/// <summary>Resolves project references ("Atlas / Alpha", "Alpha 3.2", a UUID) and applies permissions per project.</summary>
 internal static class Targets
 {
     /// <summary>
@@ -81,7 +81,7 @@ internal static class Targets
                 + (near.Count > 0 ? $" Similar: {string.Join("; ", near)}." : " See dtrack_get_hierarchy for the names and paths."));
         }
 
-        // The same name as node and versions below it: the node is meant ("XPR" with children XPR 3.1, XPR 3.2).
+        // The same name as node and versions below it: the node is meant ("Alpha" with children Alpha 3.1, Alpha 3.2).
         var parents = matches.Where(m => tree.Live.ChildrenOf(m.Uuid).Count > 0).ToList();
         if (parents.Count == 1 && matches.All(m => m == parents[0] || tree.Live.Chain(m.Uuid).Any(c => c.Uuid == parents[0].Uuid)))
         {

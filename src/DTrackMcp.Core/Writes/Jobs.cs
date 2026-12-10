@@ -48,7 +48,7 @@ public sealed record WriteJob
 
     public string Connection { get; init; } = "";
 
-    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of XPR".</summary>
+    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of Alpha".</summary>
     public string Summary { get; init; } = "";
 
     public string? PreviewId { get; init; }

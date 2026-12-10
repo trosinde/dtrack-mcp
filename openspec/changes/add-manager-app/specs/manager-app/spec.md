@@ -54,7 +54,7 @@ On first start and for "+ Connection" a wizard SHALL lead through the steps "Con
 "Tools & permissions" SHALL show per connection a matrix with rows for the defaults, the connection and every project of the applied product tree (placeholders greyed) and columns per tool group; tool rows override their group. Clicking a cell SHALL cycle inherited → Allowed → Ask → Blocked → inherited; inherited modes are shown faded.
 
 #### Scenario: Ask on a product
-- **WHEN** the user sets "Triage write" to Ask on node "XPR" and saves
+- **WHEN** the user sets "Triage write" to Ask on node "Alpha" and saves
 - **THEN** `permissions.json` holds the mode for that node and every release below shows Ask as inherited
 
 ### Requirement: Effective result and page settings

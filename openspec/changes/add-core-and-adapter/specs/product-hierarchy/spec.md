@@ -4,8 +4,8 @@
 The server SHALL build the product tree of a connection from all projects the API key can see (active and inactive), using each project's parent reference. Nodes are projects with children; leaves are projects without children and hold the SBOM and the findings. Cycles in parent references MUST NOT hang the build.
 
 #### Scenario: Family, product, releases
-- **WHEN** the key sees "Balances", "XPR" (parent "Balances") and "XPR 3.1", "XPR 3.2" (parent "XPR")
-- **THEN** "Balances" and "XPR" are nodes and "XPR 3.1" and "XPR 3.2" are leaves under "XPR"
+- **WHEN** the key sees "Atlas", "Alpha" (parent "Atlas") and "Alpha 3.1", "Alpha 3.2" (parent "Alpha")
+- **THEN** "Atlas" and "Alpha" are nodes and "Alpha 3.1" and "Alpha 3.2" are leaves under "Alpha"
 
 #### Scenario: Cyclic parents
 - **WHEN** two projects name each other as parent
@@ -15,26 +15,26 @@ The server SHALL build the product tree of a connection from all projects the AP
 A parent the key cannot see SHALL become a placeholder with the parent's name when Dependency-Track reports it, otherwise "(not visible)", so every path stays complete. A placeholder MUST have no rights of its own and is never a leaf.
 
 #### Scenario: Portfolio access control hides the family
-- **WHEN** the key sees "XPR 3.2" but not its parent "XPR"
-- **THEN** "XPR" appears as placeholder and the path of the leaf is still "… / XPR / XPR 3.2"
+- **WHEN** the key sees "Alpha 3.2" but not its parent "Alpha"
+- **THEN** "Alpha" appears as placeholder and the path of the leaf is still "… / Alpha / Alpha 3.2"
 
 ### Requirement: Paths in every result
-Every result that names a project SHALL carry its path: the labels from the root to the project joined with " / ", where a label is "name version" or the name alone, e.g. "Balances / XPR / XPR 3.2".
+Every result that names a project SHALL carry its path: the labels from the root to the project joined with " / ", where a label is "name version" or the name alone, e.g. "Atlas / Alpha / Alpha 3.2".
 
 #### Scenario: Findings of a leaf
-- **WHEN** findings of "XPR 3.2" are read
-- **THEN** the answer names the path "Balances / XPR / XPR 3.2"
+- **WHEN** findings of "Alpha 3.2" are read
+- **THEN** the answer names the path "Atlas / Alpha / Alpha 3.2"
 
 ### Requirement: Project references
 Tools SHALL accept a project as UUID, as path (a trailing part is enough, each part matching label or name), as "name version" or as name, case-insensitively. An ambiguous reference MUST fail with the candidates' paths; when the matches are a node and projects below it, the node is meant. An unknown reference MUST name similar projects or point to `dtrack_get_hierarchy`.
 
 #### Scenario: Ambiguous name
-- **WHEN** "XPR" matches two unrelated projects
-- **THEN** the error says "“XPR” is ambiguous on <connection>: <path> (<uuid>); … Give the path or the UUID."
+- **WHEN** "Alpha" matches two unrelated projects
+- **THEN** the error says "“Alpha” is ambiguous on <connection>: <path> (<uuid>); … Give the path or the UUID."
 
 #### Scenario: Unknown project
-- **WHEN** "XPR 9.9" does not exist but "XPR 3.2" does
-- **THEN** the error says "No project “XPR 9.9” on <connection>." and lists similar ones
+- **WHEN** "Alpha 9.9" does not exist but "Alpha 3.2" does
+- **THEN** the error says "No project “Alpha 9.9” on <connection>." and lists similar ones
 
 ### Requirement: Versions newest first
 Versions of a product (projects with the same name) SHALL be ordered newest first with a numeric comparison ("3.10" after "3.9"; a pre-release such as "1.2-rc1" before "1.2").

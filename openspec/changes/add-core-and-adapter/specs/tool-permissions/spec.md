@@ -11,7 +11,7 @@ Each tool SHALL run in one of three modes: Allowed (runs immediately, also witho
 Modes SHALL be settable on group, tool, connection and every project of the product tree (nodes and leaves), on connection and project per group or per tool, keyed by project UUID (case-insensitive). For a project the chain project → parents → root MUST be walked; the first level with a value wins, per tool before per group on the same level; then connection (tool, then group), tool, group, default.
 
 #### Scenario: Node setting applies below
-- **WHEN** "Triage write" is Ask on node "Balances / XPR"
+- **WHEN** "Triage write" is Ask on node "Atlas / Alpha"
 - **THEN** every leaf under it runs the write tools with Ask
 
 #### Scenario: Deeper level wins
@@ -33,8 +33,8 @@ The effective mode SHALL be the most restrictive of the level mode, the key's ri
 A project marked not visible on a connection SHALL refuse every tool for itself and everything below it with "no access – <path> is marked not visible". The Manager and CLI MUST only narrow what the key sees, never widen it.
 
 #### Scenario: Hidden parent
-- **WHEN** node "Balances / XPR" is hidden
-- **THEN** a call for "XPR 3.2" is refused with "no access – Balances / XPR / XPR 3.2 is marked not visible"
+- **WHEN** node "Atlas / Alpha" is hidden
+- **THEN** a call for "Alpha 3.2" is refused with "no access – Atlas / Alpha / Alpha 3.2 is marked not visible"
 
 ### Requirement: Per-project filtering in multi-project calls
 A call that covers several projects SHALL drop blocked or hidden projects, run on the rest and name the dropped ones in its notes; when no project is left the call MUST be refused. A tool blocked for a node SHALL name the node in its description ("Not available for: …").

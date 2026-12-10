@@ -18,7 +18,7 @@ public sealed class SimulatorWriteTests
         StartAsync(apiKey: apiKey, beforeStart: async mcp =>
         {
             await mcp.TestConnectionAsync("SIM");
-            foreach (var project in writable.Length > 0 ? writable : ["Balances / XPR"])
+            foreach (var project in writable.Length > 0 ? writable : ["Atlas / Alpha"])
             {
                 await mcp.SetTriageWriteAsync("SIM", project, mode);
             }
@@ -44,7 +44,7 @@ public sealed class SimulatorWriteTests
         await using var __ = mcp;
 
         Assert.Equal(ReadTools, await mcp.ListToolsAsync());
-        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XPR 3.2", Cve))), ("state", "EXPLOITABLE")));
+        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Alpha 3.2", Cve))), ("state", "EXPLOITABLE")));
         Assert.True(r.IsError);
         Assert.Contains("Writing is off", r.Text);
         Assert.Empty(sim.Writes);
@@ -59,7 +59,7 @@ public sealed class SimulatorWriteTests
         await using var __ = mcp;
 
         Assert.Equal(ReadTools, await mcp.ListToolsAsync());
-        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XPR 3.2", Cve))), ("state", "EXPLOITABLE")));
+        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Alpha 3.2", Cve))), ("state", "EXPLOITABLE")));
         Assert.True(r.IsError);
         Assert.Contains("VULNERABILITY_ANALYSIS_UPDATE", r.Text);
         Assert.Empty(sim.Writes);
@@ -73,11 +73,11 @@ public sealed class SimulatorWriteTests
         await using var __ = mcp;
 
         Assert.Equal([.. ReadTools, "dtrack_set_analysis", "dtrack_copy_analysis"], await mcp.ListToolsAsync());
-        var stamp = await StampAsync(mcp, "Balances / XPR / XPR 3.2", Cve);
+        var stamp = await StampAsync(mcp, "Atlas / Alpha / Alpha 3.2", Cve);
         sim.ClearRequests();
 
         var dry = await mcp.CallAsync("dtrack_set_analysis", Args(
-            ("findings", new JsonArray(Finding("Balances / XPR / XPR 3.2", Cve, stamp))),
+            ("findings", new JsonArray(Finding("Atlas / Alpha / Alpha 3.2", Cve, stamp))),
             ("state", "EXPLOITABLE"), ("response", "UPDATE"), ("comment", "Upgrade to 2.17.2 planned."), ("dryRun", true)));
         Assert.False(dry.IsError, dry.Text);
         Assert.StartsWith("Preview p-", dry.Summary);
@@ -92,7 +92,7 @@ public sealed class SimulatorWriteTests
         Assert.False(run.IsError, run.Text);
         Assert.Contains("1 done, 0 skipped, 0 failed", run.Summary);
         var write = Assert.Single(sim.Writes);
-        Assert.Equal(SimData.Xpr32, write.Project);
+        Assert.Equal(SimData.Alpha32, write.Project);
         Assert.Equal(Cve, write.Vulnerability);
         Assert.Equal("EXPLOITABLE", write.State);
         Assert.Equal("Security Team", write.KeyName);
@@ -101,7 +101,7 @@ public sealed class SimulatorWriteTests
         Assert.Contains("via Claude Code (DTrack MCP)", write.Comment);
         Assert.Single(sim.Requests, q => q.Method == "PUT" && q.Path == "/api/v1/analysis");
 
-        var after = await mcp.CallAsync("dtrack_get_analysis", Args(("project", "XPR 3.2"), ("vulnerability", Cve)));
+        var after = await mcp.CallAsync("dtrack_get_analysis", Args(("project", "Alpha 3.2"), ("vulnerability", Cve)));
         var a = Items(after, "analyses").Single();
         Assert.Equal("EXPLOITABLE", Str(a, "state"));
         Assert.Equal("UPDATE", Str(a, "response"));
@@ -121,7 +121,7 @@ public sealed class SimulatorWriteTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var noDetails = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XPR 3.2", Cve))), ("state", "NOT_AFFECTED")));
+        var noDetails = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Alpha 3.2", Cve))), ("state", "NOT_AFFECTED")));
         Assert.True(noDetails.IsError);
         Assert.Contains("needs “details”", noDetails.Text);
 
@@ -139,20 +139,20 @@ public sealed class SimulatorWriteTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        // XPR 3.2 has log4j 2.17.1, the source 2.14.1: skipped unless the component change is allowed.
-        var strict = await mcp.CallAsync("dtrack_copy_analysis", Args(("vulnerability", Cve), ("source", "Balances / XPR / XPR 3.1"), ("node", "Balances / XPR")));
+        // Alpha 3.2 has log4j 2.17.1, the source 2.14.1: skipped unless the component change is allowed.
+        var strict = await mcp.CallAsync("dtrack_copy_analysis", Args(("vulnerability", Cve), ("source", "Atlas / Alpha / Alpha 3.1"), ("node", "Atlas / Alpha")));
         Assert.False(strict.IsError, strict.Text);
         Assert.Equal("Nothing to change: 2 targets skipped.", strict.Summary);
-        Assert.Equal(["Balances / XPR / XPR 3.0:already assessed", "Balances / XPR / XPR 3.2:component differs"],
+        Assert.Equal(["Atlas / Alpha / Alpha 3.0:already assessed", "Atlas / Alpha / Alpha 3.2:component differs"],
             Items(strict, "skipped").Select(s => $"{Str(s, "path")}:{Str(s, "reason")}").Order());
 
-        var dry = await mcp.CallAsync("dtrack_copy_analysis", Args(("vulnerability", Cve), ("source", "Balances / XPR / XPR 3.1"), ("node", "Balances / XPR"), ("allowComponentChange", true)));
+        var dry = await mcp.CallAsync("dtrack_copy_analysis", Args(("vulnerability", Cve), ("source", "Atlas / Alpha / Alpha 3.1"), ("node", "Atlas / Alpha"), ("allowComponentChange", true)));
         Assert.False(dry.IsError, dry.Text);
         Assert.StartsWith("Preview p-", dry.Summary);
         Assert.Contains("(1 finding, 1 skipped)", dry.Summary);
-        Assert.Equal("Balances / XPR / XPR 3.2", Str(Items(dry, "changes").Single(), "path"));
+        Assert.Equal("Atlas / Alpha / Alpha 3.2", Str(Items(dry, "changes").Single(), "path"));
         var skipped = Items(dry, "skipped").Single();
-        Assert.Equal("Balances / XPR / XPR 3.0", Str(skipped, "path"));
+        Assert.Equal("Atlas / Alpha / Alpha 3.0", Str(skipped, "path"));
         Assert.Equal("already assessed", Str(skipped, "reason"));
         Assert.Equal("EXPLOITABLE", Str(skipped, "state"));
         Assert.Empty(sim.Writes);
@@ -160,20 +160,20 @@ public sealed class SimulatorWriteTests
         var run = await mcp.CallAsync("dtrack_copy_analysis", Args(("previewId", Str(dry.Body, "previewId"))));
         Assert.False(run.IsError, run.Text);
         Assert.Contains("1 done, 1 skipped, 0 failed", run.Summary);
-        Assert.Equal("Balances / XPR / XPR 3.2", Str(Items(run, "done").Single(), "path"));
+        Assert.Equal("Atlas / Alpha / Alpha 3.2", Str(Items(run, "done").Single(), "path"));
         Assert.Equal("already assessed", Str(Items(run, "skipped").Single(), "reason"));
 
         var write = Assert.Single(sim.Writes);
-        Assert.Equal(SimData.Xpr32, write.Project);
+        Assert.Equal(SimData.Alpha32, write.Project);
         Assert.Equal("NOT_AFFECTED", write.State);
-        Assert.StartsWith("Copied from XPR 3.1 via MCP", write.Comment);
+        Assert.StartsWith("Copied from Alpha 3.1 via MCP", write.Comment);
         Assert.Contains("(DTrack MCP)", write.Comment);
 
-        var a = sim.Data.Analysis(Component(SimData.Xpr32, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid);
+        var a = sim.Data.Analysis(Component(SimData.Alpha32, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid);
         Assert.Equal("NOT_AFFECTED", a.State);
         Assert.Equal("CODE_NOT_REACHABLE", a.Justification);
         Assert.Equal("JDBC appender is not configured.", a.Details);
-        Assert.Equal("EXPLOITABLE", sim.Data.Analysis(Component(SimData.Xpr30, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid).State);
+        Assert.Equal("EXPLOITABLE", sim.Data.Analysis(Component(SimData.Alpha30, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid).State);
     }
 
     [Fact]
@@ -184,13 +184,13 @@ public sealed class SimulatorWriteTests
         await using var __ = mcp;
 
         var dry = await mcp.CallAsync("dtrack_set_analysis", Args(
-            ("findings", new JsonArray(Finding("XPR 3.2", Cve), Finding("XPR 3.2", SimData.Jackson))),
+            ("findings", new JsonArray(Finding("Alpha 3.2", Cve), Finding("Alpha 3.2", SimData.Jackson))),
             ("state", "EXPLOITABLE")));
         Assert.False(dry.IsError, dry.Text);
         Assert.Contains("(2 findings, 0 skipped)", dry.Summary);
 
         // Someone edits the log4j analysis in Dependency-Track meanwhile.
-        sim.Touch(Component(SimData.Xpr32, "log4j-core"), Cve);
+        sim.Touch(Component(SimData.Alpha32, "log4j-core"), Cve);
 
         var run = await mcp.CallAsync("dtrack_set_analysis", Args(("previewId", Str(dry.Body, "previewId"))));
         Assert.False(run.IsError, run.Text);
@@ -199,7 +199,7 @@ public sealed class SimulatorWriteTests
         Assert.Equal(Cve, Str(skipped, "vulnerability"));
         Assert.Equal("changed since read", Str(skipped, "reason"));
         Assert.Equal(SimData.Jackson, Assert.Single(sim.Writes).Vulnerability);
-        Assert.Equal("IN_TRIAGE", sim.Data.Analysis(Component(SimData.Xpr32, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid).State);
+        Assert.Equal("IN_TRIAGE", sim.Data.Analysis(Component(SimData.Alpha32, "log4j-core"), sim.Data.Vuln(Cve)!.Uuid).State);
     }
 
     [Fact]
@@ -209,10 +209,10 @@ public sealed class SimulatorWriteTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var stamp = await StampAsync(mcp, "XPR 3.2", Cve);
-        sim.Touch(Component(SimData.Xpr32, "log4j-core"), Cve);
+        var stamp = await StampAsync(mcp, "Alpha 3.2", Cve);
+        sim.Touch(Component(SimData.Alpha32, "log4j-core"), Cve);
 
-        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XPR 3.2", Cve, stamp))), ("state", "EXPLOITABLE"), ("dryRun", true)));
+        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Alpha 3.2", Cve, stamp))), ("state", "EXPLOITABLE"), ("dryRun", true)));
         Assert.False(r.IsError, r.Text);
         Assert.Equal("Nothing to change: 1 target skipped.", r.Summary);
         Assert.Equal("changed since read", Str(Items(r, "skipped").Single(), "reason"));
@@ -226,10 +226,10 @@ public sealed class SimulatorWriteTests
         await using var _ = sim;
         await using var __ = mcp;
 
-        var stamp = await StampAsync(mcp, "XPR 3.2", Cve);
-        sim.Touch(Component(SimData.Xpr32, "log4j-core"), Cve);
+        var stamp = await StampAsync(mcp, "Alpha 3.2", Cve);
+        sim.Touch(Component(SimData.Alpha32, "log4j-core"), Cve);
 
-        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XPR 3.2", Cve, stamp))), ("state", "EXPLOITABLE")));
+        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Alpha 3.2", Cve, stamp))), ("state", "EXPLOITABLE")));
         Assert.False(r.IsError, r.Text);
         Assert.Contains("changed since read", r.Text);
         Assert.Empty(sim.Writes);
@@ -238,11 +238,11 @@ public sealed class SimulatorWriteTests
     [Fact]
     public async Task Ask_without_manager_is_refused()
     {
-        var (sim, mcp) = await StartWritableAsync(mode: "ask", writable: "Balances / XSR");
+        var (sim, mcp) = await StartWritableAsync(mode: "ask", writable: "Atlas / Beta");
         await using var _ = sim;
         await using var __ = mcp;
 
-        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("XSR 1.0", SimData.LodashGhsa))), ("state", "EXPLOITABLE")));
+        var r = await mcp.CallAsync("dtrack_set_analysis", Args(("findings", new JsonArray(Finding("Beta 1.0", SimData.LodashGhsa))), ("state", "EXPLOITABLE")));
         Assert.True(r.IsError);
         Assert.Contains("DTrack MCP Manager not running", r.Text);
         Assert.Empty(sim.Writes);

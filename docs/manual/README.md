@@ -8,8 +8,8 @@ set up in the Manager or on the command line.
 Examples of what you can ask:
 
 - “Which products and releases contain CVE-2021-44228?”
-- “What is open in XPR 3.2?”
-- “Copy the assessment of CVE-2021-44832 from XPR 3.1 to all versions of XPR.”
+- “What is open in Alpha 3.2?”
+- “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
 
 | Chapter | Contents |
 |---|---|

@@ -24,7 +24,7 @@ internal static class ConnectionCommand
         add and set-key read the API key from stdin (one line): a team key or a service-account
         key with VIEW_PORTFOLIO, VIEW_VULNERABILITY, VIEW_POLICY_VIOLATION and, for assessments,
         VULNERABILITY_ANALYSIS_UPDATE. test reads the version, the key's permissions and the
-        product tree and applies the tree. <project> is a path ("Balances / XPR"), "name version"
+        product tree and applies the tree. <project> is a path ("Atlas / Alpha"), "name version"
         or a UUID. write sets the group “Triage write” on that node or leaf (default Blocked).
         """;
 

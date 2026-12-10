@@ -136,9 +136,9 @@ public class ConnectionTesterTests
 
 public class HierarchyCatalogTests
 {
-    private const string Xpr33 = "0b000000-0000-4000-8000-000000000033";
+    private const string Alpha33 = "0b000000-0000-4000-8000-000000000033";
 
-    private static DtProject NewXpr33() => new(Xpr33, "XPR", "3.3", FakeDTrack.Xpr, true, false, null, [], null);
+    private static DtProject NewXpr33() => new(Alpha33, "Alpha", "3.3", FakeDTrack.Alpha, true, false, null, [], null);
 
     [Fact]
     public async Task Rescan_shows_changes_and_apply_takes_them_over()
@@ -146,8 +146,8 @@ public class HierarchyCatalogTests
         await using var m = new ManagerHarness();
         var dt = m.H.DT;
         var id = m.H.Connection.Id;
-        var xsr10 = dt.Projects.FindIndex(p => p.Uuid == FakeDTrack.Xsr10);
-        dt.Projects[xsr10] = dt.Projects[xsr10] with { ParentUuid = FakeDTrack.Xpr };
+        var beta10 = dt.Projects.FindIndex(p => p.Uuid == FakeDTrack.Beta10);
+        dt.Projects[beta10] = dt.Projects[beta10] with { ParentUuid = FakeDTrack.Alpha };
         dt.Projects.Add(NewXpr33());
         dt.Visible = dt.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Secret).ToHashSet();
         m.Http = DtHttp.For(dt);
@@ -157,8 +157,8 @@ public class HierarchyCatalogTests
         Assert.Null(error);
         Assert.Equal(
             [
-                new HierarchyChange(HierarchyChangeKind.New, Xpr33, null, "Balances / XPR / XPR 3.3"),
-                new HierarchyChange(HierarchyChangeKind.Moved, FakeDTrack.Xsr10, "Balances / XSR / XSR 1.0", "Balances / XPR / XSR 1.0"),
+                new HierarchyChange(HierarchyChangeKind.New, Alpha33, null, "Atlas / Alpha / Alpha 3.3"),
+                new HierarchyChange(HierarchyChangeKind.Moved, FakeDTrack.Beta10, "Atlas / Beta / Beta 1.0", "Atlas / Alpha / Beta 1.0"),
                 new HierarchyChange(HierarchyChangeKind.Removed, FakeDTrack.Secret, "Lab Secret 1.0", null),
             ],
             scan!.Changes);
@@ -166,14 +166,14 @@ public class HierarchyCatalogTests
         // Until applied, permissions and paths keep the old tree.
         var applied = m.Ctx.Hierarchy.TreeOf(id);
         Assert.NotNull(applied.Find(FakeDTrack.Secret));
-        Assert.Null(applied.Find(Xpr33));
-        Assert.Equal("Balances / XSR / XSR 1.0", applied.PathOf(FakeDTrack.Xsr10));
+        Assert.Null(applied.Find(Alpha33));
+        Assert.Equal("Atlas / Beta / Beta 1.0", applied.PathOf(FakeDTrack.Beta10));
 
         Assert.True(m.Ctx.Hierarchy.Apply(id));
         var tree = m.Ctx.Hierarchy.TreeOf(id);
         Assert.Null(tree.Find(FakeDTrack.Secret));
-        Assert.Equal("Balances / XPR / XPR 3.3", tree.PathOf(Xpr33));
-        Assert.Equal("Balances / XPR / XSR 1.0", tree.PathOf(FakeDTrack.Xsr10));
+        Assert.Equal("Atlas / Alpha / Alpha 3.3", tree.PathOf(Alpha33));
+        Assert.Equal("Atlas / Alpha / Beta 1.0", tree.PathOf(FakeDTrack.Beta10));
         Assert.Empty(m.Ctx.Hierarchy.LastScan(id)!.Changes);
         Assert.Equal(m.Now, m.Ctx.Hierarchy.Applied(id)!.AppliedAt);
     }
@@ -208,13 +208,13 @@ public class HierarchyCatalogTests
     {
         await using var m = new ManagerHarness(applyTree: false);
         var id = m.H.Connection.Id;
-        var visible = m.H.DT.Projects.Where(p => p.Uuid != FakeDTrack.Balances).ToList();
+        var visible = m.H.DT.Projects.Where(p => p.Uuid != FakeDTrack.Atlas).ToList();
         m.Ctx.Hierarchy.ApplyTree(id, DTrackSession.BuildTree(visible));
 
         var applied = m.Ctx.Hierarchy.Applied(id)!;
         Assert.Equal(9, applied.Projects.Count);
         Assert.DoesNotContain(applied.Projects, p => p.IsPlaceholder);
-        Assert.True(applied.Tree().Find(FakeDTrack.Balances)!.IsPlaceholder);
+        Assert.True(applied.Tree().Find(FakeDTrack.Atlas)!.IsPlaceholder);
         Assert.Empty(m.Ctx.Hierarchy.LastScan(id)!.Changes);
     }
 }
@@ -233,7 +233,7 @@ public class ManagerHostTests
 
         string? requested = null;
         m.Host.ApprovalRequested += (_, r) => requested = r.RequestId;
-        var request = new ApprovalRequest { Client = "claude-code", Tool = "dtrack_set_analysis", Connection = "PROD", Projects = ["Balances / XPR / XPR 3.2"], ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(2) };
+        var request = new ApprovalRequest { Client = "claude-code", Tool = "dtrack_set_analysis", Connection = "PROD", Projects = ["Atlas / Alpha / Alpha 3.2"], ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(2) };
         var answer = channel.RequestApprovalAsync(request, TestContext.Current.CancellationToken);
         await Eventually.True(() => requested is not null);
         Assert.Single(m.Host.PendingApprovals);
@@ -375,7 +375,7 @@ public class ClientSetupTests
         var vm = new ClientsViewModel(m.Ctx);
 
         Assert.Equal("“Which releases on PROD are affected by CVE-2021-44228?”", vm.TryIt[0]);
-        Assert.Contains("latest release of Balances", vm.TryIt[1]);
+        Assert.Contains("latest release of Atlas", vm.TryIt[1]);
         Assert.Contains("CVE-2021-44832", vm.TryIt[2]);
         Assert.Equal(["Claude Code", "OpenCode (WSL)", "Claude Desktop", "VS Code / Copilot"], vm.Cards.Select(c => c.Name));
 
@@ -415,7 +415,7 @@ public class OverviewViewModelTests
     [Fact]
     public async Task Writes_count_changed_assessments_and_hidden_releases_are_not_counted()
     {
-        await using var m = new ManagerHarness(configure: c => c.HiddenProjects.Add(FakeDTrack.Xpr));
+        await using var m = new ManagerHarness(configure: c => c.HiddenProjects.Add(FakeDTrack.Alpha));
         m.H.Audit.Append(new AuditRecord
         {
             Time = m.Now,
@@ -547,7 +547,7 @@ public class ConnectionsViewModelTests
     {
         await using var m = new ManagerHarness();
         var dt = m.H.DT;
-        dt.Visible = dt.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Balances).ToHashSet();
+        dt.Visible = dt.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Atlas).ToHashSet();
         m.Http = DtHttp.For(dt);
         var vm = new ConnectionsViewModel(m.Ctx);
 
@@ -557,9 +557,9 @@ public class ConnectionsViewModelTests
         var access = vm.TestLines.Single(l => l.Label == "Portfolio access");
         Assert.Equal(("limited", StatusLevel.Warning), (access.Value, access.Pill!.Level));
         Assert.Contains(vm.TestLines, l => l is { Label: "Product tree", Value: "1 change(s) since applied" });
-        Assert.False(m.Ctx.Hierarchy.TreeOf(m.H.Connection.Id).Find(FakeDTrack.Balances)!.IsPlaceholder);
+        Assert.False(m.Ctx.Hierarchy.TreeOf(m.H.Connection.Id).Find(FakeDTrack.Atlas)!.IsPlaceholder);
         var change = Assert.Single(m.Ctx.Hierarchy.LastScan(m.H.Connection.Id)!.Changes);
-        Assert.Equal((HierarchyChangeKind.Removed, FakeDTrack.Balances), (change.Kind, change.Uuid));
+        Assert.Equal((HierarchyChangeKind.Removed, FakeDTrack.Atlas), (change.Kind, change.Uuid));
     }
 
     [Fact]
@@ -644,20 +644,20 @@ public class PermissionsViewModelTests
 
         Assert.Equal(["Search", "Findings", "Policies", "Triage read", "Triage write"], vm.ColumnTitles);
         Assert.Equal("System (dtrack_list_connections, ping) is always allowed.", vm.AlwaysAllowedText);
-        Assert.Equal(["All connections", "PROD", "Balances", "Lab Secret 1.0", "Pipettes"], vm.Rows.Select(r => r.Title));
+        Assert.Equal(["All connections", "PROD", "Atlas", "Lab Secret 1.0", "Nova"], vm.Rows.Select(r => r.Title));
         Assert.Equal("connection · 5.2.3", vm.Find(null)!.Note);
         Assert.StartsWith("Applied ", vm.ScanText);
 
-        var balances = vm.Find("Balances")!;
-        Assert.Equal("▸", balances.ExpanderGlyph);
-        balances.ToggleCommand.Execute(null);
-        Assert.Equal(["All connections", "PROD", "Balances", "XPR", "XSR", "Lab Secret 1.0", "Pipettes"], vm.Rows.Select(r => r.Title));
-        Assert.Equal(2, vm.Rows.Single(r => r.Title == "XPR").Depth);
+        var atlas = vm.Find("Atlas")!;
+        Assert.Equal("▸", atlas.ExpanderGlyph);
+        atlas.ToggleCommand.Execute(null);
+        Assert.Equal(["All connections", "PROD", "Atlas", "Alpha", "Beta", "Lab Secret 1.0", "Nova"], vm.Rows.Select(r => r.Title));
+        Assert.Equal(2, vm.Rows.Single(r => r.Title == "Alpha").Depth);
 
-        Assert.Equal("3 releases", vm.Find("Balances / XPR")!.Note);
-        Assert.Equal("inactive", vm.Find("Balances / XPR / XPR 3.0")!.Note);
-        Assert.True(vm.Find("Balances / XPR / XPR 3.2")!.IsLeaf);
-        Assert.Null(balances.Note);
+        Assert.Equal("3 releases", vm.Find("Atlas / Alpha")!.Note);
+        Assert.Equal("inactive", vm.Find("Atlas / Alpha / Alpha 3.0")!.Note);
+        Assert.True(vm.Find("Atlas / Alpha / Alpha 3.2")!.IsLeaf);
+        Assert.Null(atlas.Note);
 
         // Defaults: read groups Allowed, Triage write Blocked; nothing set anywhere.
         Assert.Equal(["Allowed", "Allowed", "Allowed", "Allowed", "Blocked"], vm.Defaults.Cells.Select(c => c.Text));
@@ -670,21 +670,21 @@ public class PermissionsViewModelTests
     {
         await using var m = new ManagerHarness();
         var vm = new PermissionsViewModel(m.Ctx);
-        var xpr = vm.Find("Balances / XPR")!;
-        var cell = Cell(xpr, ToolGroup.TriageWrite);
-        var leaf = Cell(vm.Find("Balances / XPR / XPR 3.2")!, ToolGroup.TriageWrite);
+        var alpha = vm.Find("Atlas / Alpha")!;
+        var cell = Cell(alpha, ToolGroup.TriageWrite);
+        var leaf = Cell(vm.Find("Atlas / Alpha / Alpha 3.2")!, ToolGroup.TriageWrite);
 
         Assert.Equal(PermissionMode.Blocked, cell.Mode);
         cell.CycleCommand.Execute(null);
         Assert.Equal(PermissionMode.Allowed, cell.Own);
         cell.CycleCommand.Execute(null);
         Assert.Equal((PermissionMode.Ask, "y", false), (cell.Mode, cell.Tone, cell.IsInherited));
-        Assert.Equal("override", xpr.Badge);
+        Assert.Equal("override", alpha.Badge);
         Assert.True(vm.IsDirty);
 
         Assert.Equal((PermissionMode.Ask, true), (leaf.Mode, leaf.IsInherited));
-        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Balances")!, ToolGroup.TriageWrite).Mode);
-        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Balances / XSR / XSR 1.0")!, ToolGroup.TriageWrite).Mode);
+        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Atlas")!, ToolGroup.TriageWrite).Mode);
+        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Atlas / Beta / Beta 1.0")!, ToolGroup.TriageWrite).Mode);
         Assert.Null(leaf.Effective);
 
         cell.CycleCommand.Execute(null);
@@ -692,13 +692,13 @@ public class PermissionsViewModelTests
         cell.CycleCommand.Execute(null);
         Assert.Null(cell.Own);
         Assert.Equal(PermissionMode.Blocked, leaf.Mode);
-        Assert.Null(xpr.Badge);
+        Assert.Null(alpha.Badge);
 
         cell.SetCommand.Execute("Ask");
-        Assert.True(xpr.ResetCommand.CanExecute(null));
-        xpr.ResetCommand.Execute(null);
+        Assert.True(alpha.ResetCommand.CanExecute(null));
+        alpha.ResetCommand.Execute(null);
         Assert.True(cell.IsInherited);
-        Assert.False(xpr.HasOverride);
+        Assert.False(alpha.HasOverride);
     }
 
     [Fact]
@@ -707,15 +707,15 @@ public class PermissionsViewModelTests
         await using var m = new ManagerHarness();
         var vm = new PermissionsViewModel(m.Ctx);
         var connection = vm.Find(null)!;
-        var rainin = vm.Find("Pipettes / Rainin 2.0")!;
+        var gamma = vm.Find("Nova / Gamma 2.0")!;
 
         Cell(vm.Defaults, ToolGroup.Findings).SetCommand.Execute("Blocked");
         Assert.Equal((PermissionMode.Blocked, true), (Cell(connection, ToolGroup.Findings).Mode, Cell(connection, ToolGroup.Findings).IsInherited));
-        Assert.Equal(PermissionMode.Blocked, Cell(rainin, ToolGroup.Findings).Mode);
+        Assert.Equal(PermissionMode.Blocked, Cell(gamma, ToolGroup.Findings).Mode);
         Assert.False(vm.Defaults.HasOverride);
 
         Cell(connection, ToolGroup.Findings).SetCommand.Execute("Ask");
-        Assert.Equal(PermissionMode.Ask, Cell(rainin, ToolGroup.Findings).Mode);
+        Assert.Equal(PermissionMode.Ask, Cell(gamma, ToolGroup.Findings).Mode);
         Assert.Equal(PermissionMode.Blocked, Cell(vm.Defaults, ToolGroup.Findings).Mode);
         Assert.Null(connection.Badge);
 
@@ -735,17 +735,17 @@ public class PermissionsViewModelTests
         await using var m = new ManagerHarness();
         var id = m.H.Connection.Id;
         var vm = new PermissionsViewModel(m.Ctx);
-        Cell(vm.Find("Balances / XPR")!, ToolGroup.TriageWrite).SetCommand.Execute("Ask");
+        Cell(vm.Find("Atlas / Alpha")!, ToolGroup.TriageWrite).SetCommand.Execute("Ask");
 
-        var pipettes = vm.Find("Pipettes")!;
+        var nova = vm.Find("Nova")!;
         Assert.False(vm.Find(null)!.HideCommand.CanExecute(null));
-        Assert.True(pipettes.HideCommand.CanExecute(null));
-        pipettes.HideCommand.Execute(null);
-        var rainin = vm.Find("Pipettes / Rainin 2.0")!;
-        Assert.True(pipettes.IsHiddenHere);
-        Assert.Equal((true, false), (rainin.IsHidden, rainin.IsHiddenHere));
-        Assert.Equal(("hidden", StatusLevel.Error), (rainin.Rights!.Text, rainin.Rights.Level));
-        Assert.Equal("Blocked · not visible", Cell(rainin, ToolGroup.Search).Effective);
+        Assert.True(nova.HideCommand.CanExecute(null));
+        nova.HideCommand.Execute(null);
+        var gamma = vm.Find("Nova / Gamma 2.0")!;
+        Assert.True(nova.IsHiddenHere);
+        Assert.Equal((true, false), (gamma.IsHidden, gamma.IsHiddenHere));
+        Assert.Equal(("hidden", StatusLevel.Error), (gamma.Rights!.Text, gamma.Rights.Level));
+        Assert.Equal("Blocked · not visible", Cell(gamma, ToolGroup.Search).Effective);
         Assert.Null(Cell(vm.Find("Lab Secret 1.0")!, ToolGroup.Search).Effective);
         Assert.Empty(m.Stored.HiddenProjects);
 
@@ -753,26 +753,26 @@ public class PermissionsViewModelTests
         Assert.True(vm.Save());
         Assert.False(vm.IsDirty);
 
-        var saved = m.H.Permissions.Get().Projects[PermissionSettings.ProjectKey(id, FakeDTrack.Xpr)];
+        var saved = m.H.Permissions.Get().Projects[PermissionSettings.ProjectKey(id, FakeDTrack.Alpha)];
         Assert.Equal(PermissionMode.Ask, saved.Groups[ToolGroup.TriageWrite]);
-        Assert.Equal("Balances / XPR", saved.Label);
-        Assert.Equal([FakeDTrack.Pipettes], m.Stored.HiddenProjects);
+        Assert.Equal("Atlas / Alpha", saved.Label);
+        Assert.Equal([FakeDTrack.Nova], m.Stored.HiddenProjects);
         Assert.Equal(250, ServerSettings.Load(m.H.Paths).MaxWriteFindings);
         Assert.Equal(250, m.Ctx.Settings.MaxWriteFindings);
 
-        // The server sees the same: Rainin is refused, XPR 3.2 asks.
+        // The server sees the same: Gamma is refused, Alpha 3.2 asks.
         var tree = m.Ctx.Hierarchy.TreeOf(id);
         var settings = m.H.Permissions.Get();
         var findings = ToolCatalog.Find("dtrack_get_findings")!;
-        Assert.Equal(PermissionBlockKind.NotVisible, PermissionEvaluator.Evaluate(findings, m.Stored, ProjectScope.From(tree, FakeDTrack.Rainin20), settings).Kind);
-        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Evaluate(ToolCatalog.Find("dtrack_set_analysis")!, m.Stored, ProjectScope.From(tree, FakeDTrack.Xpr32), settings).Mode);
+        Assert.Equal(PermissionBlockKind.NotVisible, PermissionEvaluator.Evaluate(findings, m.Stored, ProjectScope.From(tree, FakeDTrack.Gamma20), settings).Kind);
+        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Evaluate(ToolCatalog.Find("dtrack_set_analysis")!, m.Stored, ProjectScope.From(tree, FakeDTrack.Alpha32), settings).Mode);
 
         // After the reload the page shows what was saved.
-        Assert.True(vm.Find("Pipettes")!.IsHiddenHere);
-        Assert.Equal(PermissionMode.Ask, Cell(vm.Find("Balances / XPR")!, ToolGroup.TriageWrite).Own);
+        Assert.True(vm.Find("Nova")!.IsHiddenHere);
+        Assert.Equal(PermissionMode.Ask, Cell(vm.Find("Atlas / Alpha")!, ToolGroup.TriageWrite).Own);
         Assert.Equal(250, vm.MaxWriteFindings);
 
-        vm.Find("Pipettes")!.HideCommand.Execute(null);
+        vm.Find("Nova")!.HideCommand.Execute(null);
         Assert.True(vm.Save());
         Assert.Empty(m.Stored.HiddenProjects);
     }
@@ -782,7 +782,7 @@ public class PermissionsViewModelTests
     {
         await using var m = new ManagerHarness(configure: c => c.Rights = new KeyRights([DtPermissions.ViewPortfolio, DtPermissions.ViewVulnerability], DateTimeOffset.UnixEpoch));
         var vm = new PermissionsViewModel(m.Ctx);
-        var leaf = vm.Find("Balances / XPR / XPR 3.2")!;
+        var leaf = vm.Find("Atlas / Alpha / Alpha 3.2")!;
 
         Assert.Equal(("read | write: no, policy: no", StatusLevel.Warning), (leaf.Rights!.Text, leaf.Rights.Level));
         Assert.Equal("read | write: no, policy: no", vm.Find(null)!.Rights!.Text);
@@ -795,65 +795,65 @@ public class PermissionsViewModelTests
 
         m.H.Store.Update(m.H.Connection.Id, c => c.Rights = new KeyRights(FakeDTrack.AllRights, DateTimeOffset.UnixEpoch));
         vm.Reload();
-        leaf = vm.Find("Balances / XPR / XPR 3.2")!;
+        leaf = vm.Find("Atlas / Alpha / Alpha 3.2")!;
         Assert.Equal(("read · write · policy", StatusLevel.Ok), (leaf.Rights!.Text, leaf.Rights.Level));
         Assert.Null(Cell(leaf, ToolGroup.Policies).Effective);
 
         m.H.Store.Update(m.H.Connection.Id, c => c.Rights = new KeyRights([DtPermissions.ViewVulnerability], DateTimeOffset.UnixEpoch));
         vm.Reload();
-        Assert.Equal(("no access", StatusLevel.Error), (vm.Find("Balances / XPR / XPR 3.2")!.Rights!.Text, vm.Find("Balances / XPR / XPR 3.2")!.Rights!.Level));
+        Assert.Equal(("no access", StatusLevel.Error), (vm.Find("Atlas / Alpha / Alpha 3.2")!.Rights!.Text, vm.Find("Atlas / Alpha / Alpha 3.2")!.Rights!.Level));
 
         m.H.Store.Update(m.H.Connection.Id, c => c.Rights = null);
         vm.Reload();
-        Assert.Equal("?", vm.Find("Balances / XPR / XPR 3.2")!.Rights!.Text);
+        Assert.Equal("?", vm.Find("Atlas / Alpha / Alpha 3.2")!.Rights!.Text);
     }
 
     [Fact]
     public async Task Placeholder_rows_for_parents_the_key_cannot_see_pass_settings_down()
     {
         await using var m = new ManagerHarness();
-        var visible = m.H.DT.Projects.Where(p => p.Uuid != FakeDTrack.Balances).ToList();
+        var visible = m.H.DT.Projects.Where(p => p.Uuid != FakeDTrack.Atlas).ToList();
         m.Ctx.Hierarchy.ApplyTree(m.H.Connection.Id, DTrackSession.BuildTree(visible));
         var vm = new PermissionsViewModel(m.Ctx);
 
-        var placeholder = vm.Find(FakeDTrack.Balances)!;
+        var placeholder = vm.Find(FakeDTrack.Atlas)!;
         Assert.Contains(placeholder, vm.Rows);
         Assert.True(placeholder.IsPlaceholder);
         Assert.False(placeholder.IsLeaf);
         Assert.Equal(("(not visible)", "not visible · placeholder"), (placeholder.Title, placeholder.Note));
         Assert.Equal(("n/a", (StatusLevel?)null), (placeholder.Rights!.Text, placeholder.Rights.Level));
         Assert.False(placeholder.HideCommand.CanExecute(null));
-        Assert.Equal(["XPR", "XSR"], placeholder.Children.Select(c => c.Title));
+        Assert.Equal(["Alpha", "Beta"], placeholder.Children.Select(c => c.Title));
 
         Cell(placeholder, ToolGroup.TriageWrite).SetCommand.Execute("Ask");
-        Assert.Equal(PermissionMode.Ask, Cell(vm.Find("XPR 3.1")!, ToolGroup.TriageWrite).Mode);
-        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Rainin 2.0")!, ToolGroup.TriageWrite).Mode);
+        Assert.Equal(PermissionMode.Ask, Cell(vm.Find("Alpha 3.1")!, ToolGroup.TriageWrite).Mode);
+        Assert.Equal(PermissionMode.Blocked, Cell(vm.Find("Gamma 2.0")!, ToolGroup.TriageWrite).Mode);
     }
 
     [Fact]
     public async Task Rescan_lists_changes_and_apply_uses_them()
     {
-        const string xpr33 = "0b000000-0000-4000-8000-000000000033";
+        const string alpha33 = "0b000000-0000-4000-8000-000000000033";
         await using var m = new ManagerHarness();
         var vm = new PermissionsViewModel(m.Ctx);
         Assert.Empty(vm.Changes);
         Assert.False(vm.ApplyCommand.CanExecute(null));
 
-        m.H.DT.Projects.Add(new DtProject(xpr33, "XPR", "3.3", FakeDTrack.Xpr, true, false, null, [], null));
+        m.H.DT.Projects.Add(new DtProject(alpha33, "Alpha", "3.3", FakeDTrack.Alpha, true, false, null, [], null));
         m.Http = DtHttp.For(m.H.DT);
         await vm.RescanCommand.ExecuteAsync();
 
         var change = Assert.Single(vm.Changes);
-        Assert.Equal(("new", "Balances / XPR / XPR 3.3"), (change.Kind, change.Text));
+        Assert.Equal(("new", "Atlas / Alpha / Alpha 3.3"), (change.Kind, change.Text));
         Assert.EndsWith("1 change(s) found – Apply to use them", vm.ScanText);
         Assert.True(vm.ApplyCommand.CanExecute(null));
-        Assert.Null(vm.Find(xpr33));
+        Assert.Null(vm.Find(alpha33));
 
         vm.ApplyCommand.Execute(null);
         Assert.Empty(vm.Changes);
-        Assert.Equal("Balances / XPR / XPR 3.3", m.Ctx.Hierarchy.TreeOf(m.H.Connection.Id).PathOf(xpr33));
-        Assert.NotNull(vm.Find(xpr33));
-        Assert.Equal("4 releases", vm.Find("Balances / XPR")!.Note);
+        Assert.Equal("Atlas / Alpha / Alpha 3.3", m.Ctx.Hierarchy.TreeOf(m.H.Connection.Id).PathOf(alpha33));
+        Assert.NotNull(vm.Find(alpha33));
+        Assert.Equal("4 releases", vm.Find("Atlas / Alpha")!.Note);
 
         m.Http = new FakeHttp();
         await vm.RescanCommand.ExecuteAsync();
@@ -873,7 +873,7 @@ public class PermissionsViewModelTests
 
         Assert.NotNull(m.Ctx.Hierarchy.Applied(m.H.Connection.Id));
         Assert.Empty(vm.Changes);
-        Assert.Equal(["All connections", "PROD", "Balances", "Lab Secret 1.0", "Pipettes"], vm.Rows.Select(r => r.Title));
+        Assert.Equal(["All connections", "PROD", "Atlas", "Lab Secret 1.0", "Nova"], vm.Rows.Select(r => r.Title));
     }
 
     [Fact]
@@ -940,7 +940,7 @@ public class LogViewModelTests
         Assert.Equal("3 calls · avg. 0.4 s", vm.Summary);
         Assert.Equal(("OK", StatusLevel.Ok), (vm.Rows[^1].Result.Text, vm.Rows[^1].Result.Level));
         Assert.Equal("4 812", vm.Rows[^1].Findings);
-        Assert.Equal("PROD · Balances / XPR / XPR 3.2", vm.Rows[0].Scope);
+        Assert.Equal("PROD · Atlas / Alpha / Alpha 3.2", vm.Rows[0].Scope);
         Assert.Equal(("denied", "–"), (vm.Rows[1].Result.Text, vm.Rows[1].Duration));
         Assert.Null(vm.SelectedJob);
 
@@ -955,7 +955,7 @@ public class LogViewModelTests
         Assert.Contains("PROD", vm.ConnectionFilters);
     }
 
-    /// <summary>Copies the analysis of XPR 3.1 to XPR 3.0 and 3.2 (3.2 skipped) as job j-0419, with its audit records.</summary>
+    /// <summary>Copies the analysis of Alpha 3.1 to Alpha 3.0 and 3.2 (3.2 skipped) as job j-0419, with its audit records.</summary>
     private static Jobs.WriteJob CopyJob(ManagerHarness m)
     {
         var job = new Jobs.WriteJob
@@ -967,18 +967,18 @@ public class LogViewModelTests
             Tool = "dtrack_copy_analysis",
             ConnectionId = m.H.Connection.Id,
             Connection = "PROD",
-            Summary = "copy ‹not affected› for CVE-2021-44832 to 2 versions of XPR",
+            Summary = "copy ‹not affected› for CVE-2021-44832 to 2 versions of Alpha",
             PreviewId = "p-1a2b3c4d",
             Findings =
             [
-                new Jobs.JobFinding("k1", "Balances / XPR / XPR 3.0", FakeDTrack.Log4j44832, "log4j-core", "done", null, "EXPLOITABLE", "NOT_AFFECTED"),
-                new Jobs.JobFinding("k2", "Balances / XPR / XPR 3.2", FakeDTrack.Log4j44832, "log4j-core", "skipped", "changed since the dry run"),
-                new Jobs.JobFinding("k3", "Balances / XPR / XPR 3.1", FakeDTrack.Log4j44832, "log4j-core", "done", null, "IN_TRIAGE", "NOT_AFFECTED"),
+                new Jobs.JobFinding("k1", "Atlas / Alpha / Alpha 3.0", FakeDTrack.Log4j44832, "log4j-core", "done", null, "EXPLOITABLE", "NOT_AFFECTED"),
+                new Jobs.JobFinding("k2", "Atlas / Alpha / Alpha 3.2", FakeDTrack.Log4j44832, "log4j-core", "skipped", "changed since the dry run"),
+                new Jobs.JobFinding("k3", "Atlas / Alpha / Alpha 3.1", FakeDTrack.Log4j44832, "log4j-core", "done", null, "IN_TRIAGE", "NOT_AFFECTED"),
             ],
         };
         new Jobs.JobStore(m.H.Paths).Save(job);
-        m.H.Audit.Append(new AuditRecord { Time = job.Time.AddMinutes(-1), Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Balances / XPR", Outcome = AuditOutcome.Ok, Result = "OK", Step = "dry run", PreviewId = job.PreviewId, Findings = 3 });
-        m.H.Audit.Append(new AuditRecord { Time = job.Time, Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Balances / XPR", Outcome = AuditOutcome.Ok, Result = "OK", Step = "execute", PreviewId = job.PreviewId, JobId = job.JobId, RequestId = "r-1", IsWrite = true, Findings = 3, Done = 2, Skipped = 1, Failed = 0 });
+        m.H.Audit.Append(new AuditRecord { Time = job.Time.AddMinutes(-1), Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Atlas / Alpha", Outcome = AuditOutcome.Ok, Result = "OK", Step = "dry run", PreviewId = job.PreviewId, Findings = 3 });
+        m.H.Audit.Append(new AuditRecord { Time = job.Time, Client = "Claude Code", Tool = job.Tool, Connection = "PROD", Project = "Atlas / Alpha", Outcome = AuditOutcome.Ok, Result = "OK", Step = "execute", PreviewId = job.PreviewId, JobId = job.JobId, RequestId = "r-1", IsWrite = true, Findings = 3, Done = 2, Skipped = 1, Failed = 0 });
         return job;
     }
 
@@ -997,7 +997,7 @@ public class LogViewModelTests
         vm.SelectedRow = vm.Rows.First(r => r.JobId == "j-0419");
         var job = Assert.IsType<JobDetails>(vm.SelectedJob);
         Assert.True(vm.HasSelectedJob);
-        Assert.Equal("copy ‹not affected› for CVE-2021-44832 to 2 versions of XPR · job j-0419", job.Title);
+        Assert.Equal("copy ‹not affected› for CVE-2021-44832 to 2 versions of Alpha · job j-0419", job.Title);
         Assert.Contains(job.Details, d => d.Label == "Job" && d.Value.StartsWith("j-0419 · dtrack_copy_analysis · ", StringComparison.Ordinal));
         Assert.Contains(job.Details, d => d is { Label: "By", Value: "Max Muster via Claude Code" });
         Assert.Contains(job.Details, d => d is { Label: "Connection", Value: "PROD" });
@@ -1005,9 +1005,9 @@ public class LogViewModelTests
         Assert.Contains(job.Details, d => d is { Label: "Approval", Value: "asked · allowed" });
         Assert.Contains(job.Details, d => d is { Label: "Result", Value: "2 done, 1 skipped, 0 failed" });
 
-        Assert.Equal(new JobFindingRow("Balances / XPR / XPR 3.2", FakeDTrack.Log4j44832, "log4j-core", "", new Pill("skipped", StatusLevel.Warning), "changed since the dry run"), job.Findings[0]);
-        Assert.Equal(new JobFindingRow("Balances / XPR / XPR 3.0", FakeDTrack.Log4j44832, "log4j-core", "EXPLOITABLE → NOT_AFFECTED", new Pill("done", StatusLevel.Ok), ""), job.Findings[1]);
-        Assert.Equal("Balances / XPR / XPR 3.1", job.Findings[2].Project);
+        Assert.Equal(new JobFindingRow("Atlas / Alpha / Alpha 3.2", FakeDTrack.Log4j44832, "log4j-core", "", new Pill("skipped", StatusLevel.Warning), "changed since the dry run"), job.Findings[0]);
+        Assert.Equal(new JobFindingRow("Atlas / Alpha / Alpha 3.0", FakeDTrack.Log4j44832, "log4j-core", "EXPLOITABLE → NOT_AFFECTED", new Pill("done", StatusLevel.Ok), ""), job.Findings[1]);
+        Assert.Equal("Atlas / Alpha / Alpha 3.1", job.Findings[2].Project);
 
         vm.SelectedRow = vm.Rows.First(r => r.JobId is null);
         Assert.Null(vm.SelectedJob);
@@ -1022,7 +1022,7 @@ public class LogViewModelTests
             Tool = "dtrack_set_analysis",
             Client = "Claude Code",
             Connection = "PROD",
-            Findings = [new Jobs.JobFinding("k1", "Balances / XPR / XPR 3.2", FakeDTrack.Jackson, "jackson-databind", "failed", "403 – the API key needs VULNERABILITY_ANALYSIS_UPDATE.", "NOT_SET", "NOT_AFFECTED")],
+            Findings = [new Jobs.JobFinding("k1", "Atlas / Alpha / Alpha 3.2", FakeDTrack.Jackson, "jackson-databind", "failed", "403 – the API key needs VULNERABILITY_ANALYSIS_UPDATE.", "NOT_SET", "NOT_AFFECTED")],
         };
         var details = LogViewModel.Details(job, []);
 
@@ -1076,9 +1076,9 @@ public class SetupWizardTests
 
         vm.NextCommand.Execute(null);
         Assert.True(vm.IsProjectsStep);
-        Assert.Equal(["Balances", "Lab Secret 1.0", "Pipettes"], vm.Projects.Select(p => p.Name));
+        Assert.Equal(["Atlas", "Lab Secret 1.0", "Nova"], vm.Projects.Select(p => p.Name));
         Assert.Equal(["4 releases", "1 release", "1 release"], vm.Projects.Select(p => p.Detail));
-        Assert.Equal(FakeDTrack.Pipettes, vm.Projects[2].Key);
+        Assert.Equal(FakeDTrack.Nova, vm.Projects[2].Key);
         Assert.StartsWith("3 of 3 products visible", vm.ProjectsSummary);
 
         vm.Projects[2].Visible = false;
@@ -1087,7 +1087,7 @@ public class SetupWizardTests
         Assert.True(vm.IsClientsStep);
 
         var saved = m.H.Store.Find("DTRACK-TEST")!;
-        Assert.Equal([FakeDTrack.Pipettes], saved.HiddenProjects);
+        Assert.Equal([FakeDTrack.Nova], saved.HiddenProjects);
         Assert.Equal(NewKey, m.H.Store.GetApiKey(saved));
         Assert.Equal("", vm.ApiKey);
         Assert.False(saved.IsDefault);
@@ -1114,8 +1114,8 @@ public class SetupWizardTests
         await vm.TestCommand.ExecuteAsync();
         vm.NextCommand.Execute(null);
 
-        vm.Filter = "pip";
-        Assert.Equal("Pipettes", Assert.Single(vm.FilteredProjects).Name);
+        vm.Filter = "nov";
+        Assert.Equal("Nova", Assert.Single(vm.FilteredProjects).Name);
         vm.NoneCommand.Execute(null);
         vm.Filter = "";
         Assert.Equal([true, true, false], vm.Projects.Select(p => p.Visible));
@@ -1127,7 +1127,7 @@ public class SetupWizardTests
     public async Task Parent_the_key_cannot_see_is_offered_as_placeholder()
     {
         await using var m = new ManagerHarness();
-        m.H.DT.Visible = m.H.DT.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Balances).ToHashSet();
+        m.H.DT.Visible = m.H.DT.Projects.Select(p => p.Uuid).Where(u => u != FakeDTrack.Atlas).ToHashSet();
         m.Http = DtHttp.For(m.H.DT);
         var vm = new SetupWizardViewModel(m.Ctx, new ClientsViewModel(m.Ctx));
         vm.StartNew();
@@ -1136,7 +1136,7 @@ public class SetupWizardTests
         await vm.TestCommand.ExecuteAsync();
         vm.NextCommand.Execute(null);
 
-        var placeholder = vm.Projects.Single(p => p.Key == FakeDTrack.Balances);
+        var placeholder = vm.Projects.Single(p => p.Key == FakeDTrack.Atlas);
         Assert.Equal("parent not visible · 4 releases", placeholder.Detail);
     }
 
@@ -1171,8 +1171,8 @@ public class ApprovalViewModelTests
         Client = "Claude Code",
         Tool = tool,
         Connection = "PROD",
-        Projects = ["Balances / XPR / XPR 3.2"],
-        Chain = chain ?? [FakeDTrack.Xpr32, FakeDTrack.Xpr, FakeDTrack.Balances],
+        Projects = ["Atlas / Alpha / Alpha 3.2"],
+        Chain = chain ?? [FakeDTrack.Alpha32, FakeDTrack.Alpha, FakeDTrack.Atlas],
         CreatedAt = Clock.Now,
         ExpiresAt = Clock.Now.AddMinutes(2),
     };
@@ -1185,18 +1185,18 @@ public class ApprovalViewModelTests
     {
         var time = new ManualTime(Clock.Now);
         var settings = new PermissionSettings();
-        var xpr = settings.ForProject(ConnectionId, FakeDTrack.Xpr);
-        xpr.Groups[ToolGroup.Findings] = PermissionMode.Ask;
-        xpr.Label = "Balances / XPR";
+        var alpha = settings.ForProject(ConnectionId, FakeDTrack.Alpha);
+        alpha.Groups[ToolGroup.Findings] = PermissionMode.Ask;
+        alpha.Label = "Atlas / Alpha";
         var vm = new ApprovalViewModel(Read(), settings, ConnectionId, time);
 
         Assert.False(vm.IsWrite);
         Assert.Equal("Allow", vm.AllowText);
         Assert.Equal("Ask · Findings", vm.ModeText);
-        Assert.Equal("Claude Code wants to read findings in Balances / XPR / XPR 3.2", vm.Headline);
-        Assert.Contains(vm.Details, d => d is { Label: "Project", Value: "Balances / XPR / XPR 3.2" });
+        Assert.Equal("Claude Code wants to read findings in Atlas / Alpha / Alpha 3.2", vm.Headline);
+        Assert.Contains(vm.Details, d => d is { Label: "Project", Value: "Atlas / Alpha / Alpha 3.2" });
         Assert.Contains(vm.Details, d => d is { Label: "Data sent", Value: "findings: components, vulnerabilities and analysis states" });
-        Assert.Contains(vm.Details, d => d is { Label: "Why asked", Value: "Project set to Ask on Tools & permissions (Balances / XPR)" });
+        Assert.Contains(vm.Details, d => d is { Label: "Why asked", Value: "Project set to Ask on Tools & permissions (Atlas / Alpha)" });
 
         Assert.Equal("Denied in 2:00", vm.Remaining);
         time.Now = time.Now.AddSeconds(36);
@@ -1226,13 +1226,13 @@ public class ApprovalViewModelTests
 
         // Set on the release itself, without a label: no path in brackets.
         var leaf = new PermissionSettings();
-        leaf.ForProject(ConnectionId, FakeDTrack.Xpr32).Groups[ToolGroup.Findings] = PermissionMode.Ask;
+        leaf.ForProject(ConnectionId, FakeDTrack.Alpha32).Groups[ToolGroup.Findings] = PermissionMode.Ask;
         Assert.Equal("Project set to Ask on Tools & permissions", WhyAsked(leaf));
 
         Assert.Equal("Findings is set to Ask", WhyAsked(new PermissionSettings()));
 
         var unknown = new ApprovalViewModel(Read("dtrack_unknown"), new PermissionSettings(), ConnectionId, Clock);
-        Assert.Equal("Claude Code wants to run dtrack_unknown in Balances / XPR / XPR 3.2", unknown.Headline);
+        Assert.Equal("Claude Code wants to run dtrack_unknown in Atlas / Alpha / Alpha 3.2", unknown.Headline);
         Assert.Equal("Ask · dtrack_unknown", unknown.ModeText);
         Assert.Contains(unknown.Details, d => d is { Label: "Why asked", Value: "Set to Ask on Tools & permissions" });
     }
@@ -1247,14 +1247,14 @@ public class ApprovalViewModelTests
             Client = "Claude Code",
             Tool = "dtrack_copy_analysis",
             Connection = "PROD",
-            Projects = ["Balances / XPR / XPR 3.0", "Balances / XPR / XPR 3.2"],
+            Projects = ["Atlas / Alpha / Alpha 3.0", "Atlas / Alpha / Alpha 3.2"],
             FindingCount = 2,
             CreatedAt = Clock.Now,
             ExpiresAt = Clock.Now.AddMinutes(2),
             Write = new WriteApproval
             {
                 Action = "copy analysis",
-                Phrase = "copy ‹not affected› for CVE-2021-44832 to 2 versions of XPR",
+                Phrase = "copy ‹not affected› for CVE-2021-44832 to 2 versions of Alpha",
                 ButtonText = "copy 2",
                 Count = 2,
                 Skipped = 1,
@@ -1263,13 +1263,13 @@ public class ApprovalViewModelTests
                 ChangedSince = 0,
                 Comment = "JDBC appender is not configured in any release.",
                 Details = "JDBC appender is not configured.",
-                Source = "Balances / XPR / XPR 3.1",
+                Source = "Atlas / Alpha / Alpha 3.1",
                 State = "NOT_AFFECTED",
                 Justification = "CODE_NOT_REACHABLE",
                 First =
                 [
-                    new ApprovalFinding("Balances / XPR / XPR 3.0", "3.0", "log4j-core 2.14.1", FakeDTrack.Log4j44832, "state, justification, details") { StateBefore = "EXPLOITABLE", StateAfter = "NOT_AFFECTED" },
-                    new ApprovalFinding("Balances / XPR / XPR 3.2", "3.2", "log4j-core 2.17.1", FakeDTrack.Log4j44832, "state, justification, details") { StateAfter = "NOT_AFFECTED" },
+                    new ApprovalFinding("Atlas / Alpha / Alpha 3.0", "3.0", "log4j-core 2.14.1", FakeDTrack.Log4j44832, "state, justification, details") { StateBefore = "EXPLOITABLE", StateAfter = "NOT_AFFECTED" },
+                    new ApprovalFinding("Atlas / Alpha / Alpha 3.2", "3.2", "log4j-core 2.17.1", FakeDTrack.Log4j44832, "state, justification, details") { StateAfter = "NOT_AFFECTED" },
                     new ApprovalFinding("Lab Secret 1.0", null, "log4j-core 2.14.1", FakeDTrack.Log4j44832, "") { StateBefore = "NOT_SET", SkipReason = "component differs" },
                 ],
             },
@@ -1277,12 +1277,12 @@ public class ApprovalViewModelTests
         var vm = new ApprovalViewModel(request, settings, ConnectionId, Clock);
 
         Assert.True(vm.IsWrite);
-        Assert.Equal("Claude Code wants to copy ‹not affected› for CVE-2021-44832 to 2 versions of XPR", vm.Headline);
+        Assert.Equal("Claude Code wants to copy ‹not affected› for CVE-2021-44832 to 2 versions of Alpha", vm.Headline);
         Assert.Equal("Allow 2 changes", vm.AllowText);
         Assert.Equal("Ask · Triage write", vm.ModeText);
         Assert.Equal("JDBC appender is not configured in any release.", vm.Comment);
         Assert.True(vm.HasSource);
-        Assert.Equal("Balances / XPR / XPR 3.1", vm.Source);
+        Assert.Equal("Atlas / Alpha / Alpha 3.1", vm.Source);
         Assert.Equal(
             [new ApprovalDetail("State", "NOT_AFFECTED"), new ApprovalDetail("Justification", "CODE_NOT_REACHABLE"), new ApprovalDetail("Details", "JDBC appender is not configured.")],
             vm.Assessment);
@@ -1307,12 +1307,12 @@ public class ApprovalViewModelTests
     {
         var request = Read("dtrack_set_analysis") with
         {
-            Title = "Claude Code wants to set ‹not affected› for CVE-2022-42003 in XPR 3.2",
+            Title = "Claude Code wants to set ‹not affected› for CVE-2022-42003 in Alpha 3.2",
             Write = new WriteApproval { Count = 1, State = "NOT_AFFECTED" },
         };
         var vm = new ApprovalViewModel(request, new PermissionSettings(), ConnectionId, Clock);
 
-        Assert.Equal("Claude Code wants to set ‹not affected› for CVE-2022-42003 in XPR 3.2", vm.Headline);
+        Assert.Equal("Claude Code wants to set ‹not affected› for CVE-2022-42003 in Alpha 3.2", vm.Headline);
         Assert.Equal("Allow 1 change", vm.AllowText);
         Assert.False(vm.HasSource);
         Assert.Contains(vm.Details, d => d is { Label: "Preview", Value: "none – written directly" });

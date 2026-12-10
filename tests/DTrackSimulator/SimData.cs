@@ -24,20 +24,20 @@ public sealed class SimAnalysis
 }
 
 /// <summary>
-/// Sample portfolio: Balances / XPR (3.0, 3.1, 3.2), Balances / XSR 1.0, Pipettes / Rainin 2.0, Lab Secret 1.0.
-/// Log4Shell is listed as CVE-2021-44228 (NVD) in XPR 3.0, 3.1 and Lab Secret and only as GHSA-jfh8-c2jp-5v3q (GITHUB) in Rainin 2.0.
+/// Sample portfolio: Atlas / Alpha (3.0, 3.1, 3.2), Atlas / Beta 1.0, Nova / Gamma 2.0, Lab Secret 1.0.
+/// Log4Shell is listed as CVE-2021-44228 (NVD) in Alpha 3.0, 3.1 and Lab Secret and only as GHSA-jfh8-c2jp-5v3q (GITHUB) in Gamma 2.0.
 /// </summary>
 public sealed class SimData
 {
-    public const string Balances = "0b000000-0000-4000-8000-000000000001";
-    public const string Xpr = "0b000000-0000-4000-8000-000000000002";
-    public const string Xpr30 = "0b000000-0000-4000-8000-000000000030";
-    public const string Xpr31 = "0b000000-0000-4000-8000-000000000031";
-    public const string Xpr32 = "0b000000-0000-4000-8000-000000000032";
-    public const string Xsr = "0b000000-0000-4000-8000-000000000003";
-    public const string Xsr10 = "0b000000-0000-4000-8000-000000000010";
-    public const string Pipettes = "0c000000-0000-4000-8000-000000000001";
-    public const string Rainin20 = "0c000000-0000-4000-8000-000000000020";
+    public const string Atlas = "0b000000-0000-4000-8000-000000000001";
+    public const string Alpha = "0b000000-0000-4000-8000-000000000002";
+    public const string Alpha30 = "0b000000-0000-4000-8000-000000000030";
+    public const string Alpha31 = "0b000000-0000-4000-8000-000000000031";
+    public const string Alpha32 = "0b000000-0000-4000-8000-000000000032";
+    public const string Beta = "0b000000-0000-4000-8000-000000000003";
+    public const string Beta10 = "0b000000-0000-4000-8000-000000000010";
+    public const string Nova = "0c000000-0000-4000-8000-000000000001";
+    public const string Gamma20 = "0c000000-0000-4000-8000-000000000020";
     public const string Secret = "0d000000-0000-4000-8000-000000000001";
 
     public const string Log4Shell = "CVE-2021-44228";
@@ -47,8 +47,8 @@ public sealed class SimData
     public const string LodashGhsa = "GHSA-p6mc-m468-83gw";
     public const string LodashCve = "CVE-2020-8203";
 
-    /// <summary>What the portfolio-access-control key sees: XPR's leaves and Rainin 2.0, not their parents nor Lab Secret.</summary>
-    public static readonly IReadOnlySet<string> PacVisible = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Xpr, Xpr30, Xpr31, Xpr32, Rainin20 };
+    /// <summary>What the portfolio-access-control key sees: Alpha's leaves and Gamma 2.0, not their parents nor Lab Secret.</summary>
+    public static readonly IReadOnlySet<string> PacVisible = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Alpha, Alpha30, Alpha31, Alpha32, Gamma20 };
 
     public List<SimProject> Projects { get; } = [];
 
@@ -67,15 +67,15 @@ public sealed class SimData
         long T(int day) => new DateTimeOffset(2026, 11, day, 8, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds();
         d.Projects.AddRange(
         [
-            new(Balances, "Balances", null, null),
-            new(Xpr, "XPR", null, Balances),
-            new(Xpr30, "XPR", "3.0", Xpr, Active: false, LastBomImport: T(1)),
-            new(Xpr31, "XPR", "3.1", Xpr, LastBomImport: T(10), Tags: ["release"]),
-            new(Xpr32, "XPR", "3.2", Xpr, IsLatest: true, LastBomImport: T(20), Tags: ["release"]),
-            new(Xsr, "XSR", null, Balances),
-            new(Xsr10, "XSR", "1.0", Xsr, LastBomImport: T(5)),
-            new(Pipettes, "Pipettes", null, null),
-            new(Rainin20, "Rainin", "2.0", Pipettes, IsLatest: true, LastBomImport: T(15)),
+            new(Atlas, "Atlas", null, null),
+            new(Alpha, "Alpha", null, Atlas),
+            new(Alpha30, "Alpha", "3.0", Alpha, Active: false, LastBomImport: T(1)),
+            new(Alpha31, "Alpha", "3.1", Alpha, LastBomImport: T(10), Tags: ["release"]),
+            new(Alpha32, "Alpha", "3.2", Alpha, IsLatest: true, LastBomImport: T(20), Tags: ["release"]),
+            new(Beta, "Beta", null, Atlas),
+            new(Beta10, "Beta", "1.0", Beta, LastBomImport: T(5)),
+            new(Nova, "Nova", null, null),
+            new(Gamma20, "Gamma", "2.0", Nova, IsLatest: true, LastBomImport: T(15)),
             new(Secret, "Lab Secret", "1.0", null, LastBomImport: T(3)),
         ]);
 
@@ -85,13 +85,13 @@ public sealed class SimData
             d.Components.Add(new SimComponent($"1c{id}-0000-4000-8000-{project[^12..]}", project, group, name, version, purl));
         }
 
-        Comp(Xpr30, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
-        Comp(Xpr31, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
-        Comp(Xpr32, "000001", "org.apache.logging.log4j", "log4j-core", "2.17.1", "maven");
-        Comp(Xpr32, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
-        Comp(Xsr10, "000003", null, "lodash", "4.17.15", "npm");
-        Comp(Rainin20, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
-        Comp(Rainin20, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.0", "maven");
+        Comp(Alpha30, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
+        Comp(Alpha31, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
+        Comp(Alpha32, "000001", "org.apache.logging.log4j", "log4j-core", "2.17.1", "maven");
+        Comp(Alpha32, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
+        Comp(Beta10, "000003", null, "lodash", "4.17.15", "npm");
+        Comp(Gamma20, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
+        Comp(Gamma20, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.0", "maven");
         Comp(Secret, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
 
         d.Vulns.AddRange(
@@ -99,24 +99,24 @@ public sealed class SimData
             new("2a000000-0000-4000-8000-000000000001", "NVD", Log4Shell, "CRITICAL", 10.0, 0.97, "Log4Shell", [Log4ShellGhsa], ["log4j-core@2.14.1"]),
             new("2a000000-0000-4000-8000-000000000002", "NVD", Log4j44832, "MEDIUM", 6.6, 0.02, "Log4j JDBC appender RCE", ["GHSA-8489-44mv-ggj8"], ["log4j-core@2.14.1", "log4j-core@2.17.1"]),
             new("2a000000-0000-4000-8000-000000000003", "NVD", Jackson, "HIGH", 7.5, 0.01, "jackson-databind deep wrapper array nesting", [], ["jackson-databind@2.13.0"]),
-            // Log4Shell once more as GitHub advisory: Rainin's log4j 2.14.0 is only listed under the GHSA (alias tests).
+            // Log4Shell once more as GitHub advisory: Gamma's log4j 2.14.0 is only listed under the GHSA (alias tests).
             new("2a000000-0000-4000-8000-000000000005", "GITHUB", Log4ShellGhsa, "CRITICAL", 10.0, 0.97, "Remote code injection in Log4j", [Log4Shell], ["log4j-core@2.14.0"]),
             new("2a000000-0000-4000-8000-000000000004", "GITHUB", LodashGhsa, "HIGH", 7.4, 0.05, "Prototype pollution in lodash", [LodashCve], ["lodash@4.17.15"]),
         ]);
 
-        var x31log = d.Component(Xpr31, "log4j-core")!;
+        var x31log = d.Component(Alpha31, "log4j-core")!;
         var a = d.Analysis(x31log.Uuid, d.Vuln(Log4j44832)!.Uuid);
         a.State = "NOT_AFFECTED";
         a.Justification = "CODE_NOT_REACHABLE";
         a.Details = "JDBC appender is not configured.";
         a.Comments.Add((T(12), "Max Muster", "Analysis: NOT_SET → NOT_AFFECTED"));
-        var x30log = d.Component(Xpr30, "log4j-core")!;
+        var x30log = d.Component(Alpha30, "log4j-core")!;
         d.Analysis(x30log.Uuid, d.Vuln(Log4j44832)!.Uuid).State = "EXPLOITABLE";
-        var x32log = d.Component(Xpr32, "log4j-core")!;
+        var x32log = d.Component(Alpha32, "log4j-core")!;
         d.Analysis(x32log.Uuid, d.Vuln(Log4j44832)!.Uuid).State = "IN_TRIAGE";
 
-        d.Violations.Add(new("3b000000-0000-4000-8000-000000000001", Xpr31, x31log.Uuid, "SECURITY", "FAIL", "No critical vulnerabilities", "SEVERITY IS CRITICAL"));
-        d.Violations.Add(new("3b000000-0000-4000-8000-000000000002", Xpr32, d.Component(Xpr32, "jackson-databind")!.Uuid, "LICENSE", "WARN", "Approved licenses", "LICENSE_GROUP IS_NOT Permissive"));
+        d.Violations.Add(new("3b000000-0000-4000-8000-000000000001", Alpha31, x31log.Uuid, "SECURITY", "FAIL", "No critical vulnerabilities", "SEVERITY IS CRITICAL"));
+        d.Violations.Add(new("3b000000-0000-4000-8000-000000000002", Alpha32, d.Component(Alpha32, "jackson-databind")!.Uuid, "LICENSE", "WARN", "Approved licenses", "LICENSE_GROUP IS_NOT Permissive"));
 
         if (bulkProjects > 0)
         {

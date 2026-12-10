@@ -11,8 +11,8 @@ public sealed class PermissionTests
 {
     private static ToolDefinition Tool(string name) => ToolCatalog.Find(name)!;
 
-    /// <summary>XPR 3.2 → XPR → Balances, leaf first.</summary>
-    private static readonly string[] Xpr32Chain = [FakeDTrack.Xpr32, FakeDTrack.Xpr, FakeDTrack.Balances];
+    /// <summary>Alpha 3.2 → Alpha → Atlas, leaf first.</summary>
+    private static readonly string[] Alpha32Chain = [FakeDTrack.Alpha32, FakeDTrack.Alpha, FakeDTrack.Atlas];
 
     private static Connection Conn(params string[] rights) => new()
     {
@@ -22,7 +22,7 @@ public sealed class PermissionTests
         Rights = new KeyRights(rights.Length == 0 ? FakeDTrack.AllRights : rights, DateTimeOffset.UnixEpoch),
     };
 
-    private static ProjectScope Scope(params string[] chain) => new(chain[0], "Balances / XPR / XPR 3.2", chain);
+    private static ProjectScope Scope(params string[] chain) => new(chain[0], "Atlas / Alpha / Alpha 3.2", chain);
 
     [Fact]
     public void Defaults_read_allowed_write_blocked_and_system_always_allowed()
@@ -45,21 +45,21 @@ public sealed class PermissionTests
         var s = new PermissionSettings();
         var tool = Tool("dtrack_get_findings");
         s.Groups[ToolGroup.Findings] = PermissionMode.Ask;
-        Assert.Equal(ModeSource.Group, PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain).Source);
+        Assert.Equal(ModeSource.Group, PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain).Source);
         s.Tools[tool.Name] = PermissionMode.Allowed;
-        Assert.Equal((PermissionMode.Allowed, ModeSource.Tool), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain)));
+        Assert.Equal((PermissionMode.Allowed, ModeSource.Tool), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain)));
         s.ForConnection(c.Id).Groups[ToolGroup.Findings] = PermissionMode.Blocked;
-        Assert.Equal((PermissionMode.Blocked, ModeSource.ConnectionGroup), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain)));
-        s.ForProject(c.Id, FakeDTrack.Balances).Groups[ToolGroup.Findings] = PermissionMode.Ask;
-        Assert.Equal((PermissionMode.Ask, ModeSource.NodeGroup), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain)));
-        s.ForProject(c.Id, FakeDTrack.Xpr).Groups[ToolGroup.Findings] = PermissionMode.Allowed;
-        var r = PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain);
-        Assert.Equal((PermissionMode.Allowed, ModeSource.NodeGroup, FakeDTrack.Xpr), r);
-        s.ForProject(c.Id, FakeDTrack.Xpr32).Tools[tool.Name] = PermissionMode.Blocked;
-        Assert.Equal((PermissionMode.Blocked, ModeSource.ProjectTool), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Xpr32Chain)));
+        Assert.Equal((PermissionMode.Blocked, ModeSource.ConnectionGroup), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain)));
+        s.ForProject(c.Id, FakeDTrack.Atlas).Groups[ToolGroup.Findings] = PermissionMode.Ask;
+        Assert.Equal((PermissionMode.Ask, ModeSource.NodeGroup), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain)));
+        s.ForProject(c.Id, FakeDTrack.Alpha).Groups[ToolGroup.Findings] = PermissionMode.Allowed;
+        var r = PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain);
+        Assert.Equal((PermissionMode.Allowed, ModeSource.NodeGroup, FakeDTrack.Alpha), r);
+        s.ForProject(c.Id, FakeDTrack.Alpha32).Tools[tool.Name] = PermissionMode.Blocked;
+        Assert.Equal((PermissionMode.Blocked, ModeSource.ProjectTool), Short(PermissionEvaluator.Resolve(s, tool, c.Id, Alpha32Chain)));
 
-        // XSR sits beside XPR: only the Balances setting applies there.
-        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Resolve(s, tool, c.Id, [FakeDTrack.Xsr10, FakeDTrack.Xsr, FakeDTrack.Balances]).Mode);
+        // Beta sits beside Alpha: only the Atlas setting applies there.
+        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Resolve(s, tool, c.Id, [FakeDTrack.Beta10, FakeDTrack.Beta, FakeDTrack.Atlas]).Mode);
     }
 
     [Fact]
@@ -67,26 +67,26 @@ public sealed class PermissionTests
     {
         var c = Conn();
         var s = new PermissionSettings();
-        s.ForProject(c.Id, FakeDTrack.Xpr).Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
-        s.ForProject(c.Id, FakeDTrack.Xpr).Tools["dtrack_copy_analysis"] = PermissionMode.Ask;
-        Assert.Equal(PermissionMode.Allowed, PermissionEvaluator.Resolve(s, Tool("dtrack_set_analysis"), c.Id, Xpr32Chain).Mode);
-        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Resolve(s, Tool("dtrack_copy_analysis"), c.Id, Xpr32Chain).Mode);
+        s.ForProject(c.Id, FakeDTrack.Alpha).Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
+        s.ForProject(c.Id, FakeDTrack.Alpha).Tools["dtrack_copy_analysis"] = PermissionMode.Ask;
+        Assert.Equal(PermissionMode.Allowed, PermissionEvaluator.Resolve(s, Tool("dtrack_set_analysis"), c.Id, Alpha32Chain).Mode);
+        Assert.Equal(PermissionMode.Ask, PermissionEvaluator.Resolve(s, Tool("dtrack_copy_analysis"), c.Id, Alpha32Chain).Mode);
     }
 
     [Fact]
     public void Project_keys_ignore_uuid_case()
     {
         var s = new PermissionSettings();
-        s.ForProject("c1", FakeDTrack.Xpr.ToUpperInvariant()).Groups[ToolGroup.Findings] = PermissionMode.Blocked;
-        Assert.Equal(PermissionMode.Blocked, PermissionEvaluator.Resolve(s, Tool("dtrack_get_findings"), "c1", Xpr32Chain).Mode);
+        s.ForProject("c1", FakeDTrack.Alpha.ToUpperInvariant()).Groups[ToolGroup.Findings] = PermissionMode.Blocked;
+        Assert.Equal(PermissionMode.Blocked, PermissionEvaluator.Resolve(s, Tool("dtrack_get_findings"), "c1", Alpha32Chain).Mode);
     }
 
     [Fact]
     public void Hidden_parent_refuses_every_tool_below_it()
     {
         var c = Conn();
-        c.HiddenProjects = [FakeDTrack.Xpr];
-        var d = PermissionEvaluator.Evaluate(Tool("dtrack_get_findings"), c, Scope(Xpr32Chain), new PermissionSettings());
+        c.HiddenProjects = [FakeDTrack.Alpha];
+        var d = PermissionEvaluator.Evaluate(Tool("dtrack_get_findings"), c, Scope(Alpha32Chain), new PermissionSettings());
         Assert.Equal(PermissionMode.Blocked, d.Mode);
         Assert.Equal(PermissionBlockKind.NotVisible, d.Kind);
         Assert.Contains("not visible", d.Reason);
@@ -97,12 +97,12 @@ public sealed class PermissionTests
     {
         var c = Conn("VIEW_PORTFOLIO", "VIEW_VULNERABILITY");
         var s = new PermissionSettings();
-        s.ForProject(c.Id, FakeDTrack.Xpr).Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
-        var write = PermissionEvaluator.Evaluate(Tool("dtrack_set_analysis"), c, Scope(Xpr32Chain), s);
+        s.ForProject(c.Id, FakeDTrack.Alpha).Groups[ToolGroup.TriageWrite] = PermissionMode.Allowed;
+        var write = PermissionEvaluator.Evaluate(Tool("dtrack_set_analysis"), c, Scope(Alpha32Chain), s);
         Assert.Equal(PermissionBlockKind.NoRight, write.Kind);
         Assert.Contains("VULNERABILITY_ANALYSIS_UPDATE", write.Reason);
-        Assert.Equal(PermissionBlockKind.NoRight, PermissionEvaluator.Evaluate(Tool("dtrack_get_policy_violations"), c, Scope(Xpr32Chain), s).Kind);
-        Assert.Equal(PermissionMode.Allowed, PermissionEvaluator.Evaluate(Tool("dtrack_get_findings"), c, Scope(Xpr32Chain), s).Mode);
+        Assert.Equal(PermissionBlockKind.NoRight, PermissionEvaluator.Evaluate(Tool("dtrack_get_policy_violations"), c, Scope(Alpha32Chain), s).Kind);
+        Assert.Equal(PermissionMode.Allowed, PermissionEvaluator.Evaluate(Tool("dtrack_get_findings"), c, Scope(Alpha32Chain), s).Mode);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class PermissionTests
         h.Permissions.Update(s => s.Tools["dtrack_get_findings"] = PermissionMode.Blocked);
         Assert.DoesNotContain(h.Executor.VisibleTools(), t => t.Name == "dtrack_get_findings");
 
-        var text = await h.Error("dtrack_get_findings", new { project = "XPR 3.2" });
+        var text = await h.Error("dtrack_get_findings", new { project = "Alpha 3.2" });
         Assert.StartsWith("Tool blocked", text);
         Assert.Empty(h.DT.Calls);
         Assert.Equal(AuditOutcome.Blocked, h.Records().Single().Outcome);
@@ -132,12 +132,12 @@ public sealed class PermissionTests
         using var h = new Harness();
         h.Permissions.Update(s =>
         {
-            var m = s.ForProject(h.Connection.Id, FakeDTrack.Pipettes);
+            var m = s.ForProject(h.Connection.Id, FakeDTrack.Nova);
             m.Groups[ToolGroup.Findings] = PermissionMode.Blocked;
-            m.Label = "Pipettes";
+            m.Label = "Nova";
         });
         var tool = h.Executor.VisibleTools().Single(t => t.Name == "dtrack_get_findings");
-        Assert.EndsWith("Not available for: Pipettes.", tool.Description);
+        Assert.EndsWith("Not available for: Nova.", tool.Description);
     }
 
     [Fact]
@@ -147,11 +147,11 @@ public sealed class PermissionTests
         h.Permissions.Update(s =>
         {
             s.Groups[ToolGroup.Findings] = PermissionMode.Blocked;
-            s.ForProject(h.Connection.Id, FakeDTrack.Xpr).Groups[ToolGroup.Findings] = PermissionMode.Allowed;
+            s.ForProject(h.Connection.Id, FakeDTrack.Alpha).Groups[ToolGroup.Findings] = PermissionMode.Allowed;
         });
         Assert.Contains(h.Executor.VisibleTools(), t => t.Name == "dtrack_get_findings");
-        await h.Ok("dtrack_get_findings", new { project = "XPR 3.2" });
-        Assert.Equal("Blocked for Pipettes / Rainin 2.0.", await h.Error("dtrack_get_findings", new { project = "Rainin 2.0" }));
+        await h.Ok("dtrack_get_findings", new { project = "Alpha 3.2" });
+        Assert.Equal("Blocked for Nova / Gamma 2.0.", await h.Error("dtrack_get_findings", new { project = "Gamma 2.0" }));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class PermissionTests
     {
         using var h = new Harness();
         h.Permissions.Update(s => s.Groups[ToolGroup.Findings] = PermissionMode.Ask);
-        var text = await h.Error("dtrack_get_findings", new { project = "XPR 3.2" });
+        var text = await h.Error("dtrack_get_findings", new { project = "Alpha 3.2" });
         Assert.StartsWith(ToolExecutor.NoManagerText, text);
         Assert.DoesNotContain(h.DT.Calls, c => c.StartsWith("findings", StringComparison.Ordinal));
         var records = h.Records();
@@ -173,12 +173,12 @@ public sealed class PermissionTests
     {
         var manager = new FakeManager(ApprovalOutcome.Approved);
         using var h = new Harness(manager: manager);
-        h.SetMode(FakeDTrack.Xpr, ToolGroup.Findings, PermissionMode.Ask);
-        await h.Ok("dtrack_get_findings", new { project = "XPR 3.2" });
+        h.SetMode(FakeDTrack.Alpha, ToolGroup.Findings, PermissionMode.Ask);
+        await h.Ok("dtrack_get_findings", new { project = "Alpha 3.2" });
         var request = Assert.Single(manager.Requests);
-        Assert.Equal("Claude Code wants to run dtrack_get_findings in Balances / XPR / XPR 3.2", request.Title);
+        Assert.Equal("Claude Code wants to run dtrack_get_findings in Atlas / Alpha / Alpha 3.2", request.Title);
         Assert.Equal("PROD", request.Connection);
-        Assert.Equal(Xpr32Chain, request.Chain);
+        Assert.Equal(Alpha32Chain, request.Chain);
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class PermissionTests
     {
         using var h = new Harness(manager: new FakeManager(ApprovalOutcome.Denied));
         h.Permissions.Update(s => s.Tools["dtrack_get_findings"] = PermissionMode.Ask);
-        Assert.Equal("Denied by the user.", await h.Error("dtrack_get_findings", new { project = "XPR 3.2" }));
+        Assert.Equal("Denied by the user.", await h.Error("dtrack_get_findings", new { project = "Alpha 3.2" }));
     }
 
     [Fact]

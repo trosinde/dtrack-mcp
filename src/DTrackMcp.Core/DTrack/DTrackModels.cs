@@ -26,7 +26,7 @@ public sealed record DtProject(
     string? ParentName = null,
     string? ParentVersion = null)
 {
-    public ProjectNode ToNode() => new(Uuid, Name, Version, ParentUuid, Active) { Tags = Tags, LastBomImport = LastBomImport };
+    public ProjectNode ToNode() => new(Uuid, Name, Version, ParentUuid, Active) { Tags = Tags, LastBomImport = LastBomImport, ParentName = ParentName, ParentVersion = ParentVersion };
 }
 
 public sealed record DtComponent(string Uuid, string Name, string? Group, string? Version, string? Purl)

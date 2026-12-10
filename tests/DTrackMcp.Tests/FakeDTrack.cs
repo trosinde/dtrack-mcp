@@ -4,20 +4,20 @@ namespace DTrackMcp.Tests;
 
 /// <summary>
 /// In-memory Dependency-Track behind <see cref="IDTrackClient"/> and <see cref="IDTrackWriter"/>: the sample
-/// portfolio of the simulator (Balances / XPR 3.0, 3.1, 3.2 · Balances / XSR 1.0 · Pipettes / Rainin 2.0 ·
+/// portfolio of the simulator (Atlas / Alpha 3.0, 3.1, 3.2 · Atlas / Beta 1.0 · Nova / Gamma 2.0 ·
 /// Lab Secret 1.0), visibility per key, and every request recorded so tests can check the data load.
 /// </summary>
 internal sealed class FakeDTrack(ServerCapabilities capabilities) : IDTrackClient, IDTrackWriter
 {
-    public const string Balances = "0b000000-0000-4000-8000-000000000001";
-    public const string Xpr = "0b000000-0000-4000-8000-000000000002";
-    public const string Xpr30 = "0b000000-0000-4000-8000-000000000030";
-    public const string Xpr31 = "0b000000-0000-4000-8000-000000000031";
-    public const string Xpr32 = "0b000000-0000-4000-8000-000000000032";
-    public const string Xsr = "0b000000-0000-4000-8000-000000000003";
-    public const string Xsr10 = "0b000000-0000-4000-8000-000000000010";
-    public const string Pipettes = "0c000000-0000-4000-8000-000000000001";
-    public const string Rainin20 = "0c000000-0000-4000-8000-000000000020";
+    public const string Atlas = "0b000000-0000-4000-8000-000000000001";
+    public const string Alpha = "0b000000-0000-4000-8000-000000000002";
+    public const string Alpha30 = "0b000000-0000-4000-8000-000000000030";
+    public const string Alpha31 = "0b000000-0000-4000-8000-000000000031";
+    public const string Alpha32 = "0b000000-0000-4000-8000-000000000032";
+    public const string Beta = "0b000000-0000-4000-8000-000000000003";
+    public const string Beta10 = "0b000000-0000-4000-8000-000000000010";
+    public const string Nova = "0c000000-0000-4000-8000-000000000001";
+    public const string Gamma20 = "0c000000-0000-4000-8000-000000000020";
     public const string Secret = "0d000000-0000-4000-8000-000000000001";
 
     public const string Log4Shell = "CVE-2021-44228";
@@ -68,15 +68,15 @@ internal sealed class FakeDTrack(ServerCapabilities capabilities) : IDTrackClien
             new(uuid, name, version, parent, active, false, bom, tags ?? [], null, latest);
         d.Projects.AddRange(
         [
-            P(Balances, "Balances", null, null),
-            P(Xpr, "XPR", null, Balances),
-            P(Xpr30, "XPR", "3.0", Xpr, active: false, bom: T(1)),
-            P(Xpr31, "XPR", "3.1", Xpr, bom: T(10), tags: ["release"]),
-            P(Xpr32, "XPR", "3.2", Xpr, bom: T(20), tags: ["release"], latest: true),
-            P(Xsr, "XSR", null, Balances),
-            P(Xsr10, "XSR", "1.0", Xsr, bom: T(5)),
-            P(Pipettes, "Pipettes", null, null),
-            P(Rainin20, "Rainin", "2.0", Pipettes, bom: T(15), latest: true),
+            P(Atlas, "Atlas", null, null),
+            P(Alpha, "Alpha", null, Atlas),
+            P(Alpha30, "Alpha", "3.0", Alpha, active: false, bom: T(1)),
+            P(Alpha31, "Alpha", "3.1", Alpha, bom: T(10), tags: ["release"]),
+            P(Alpha32, "Alpha", "3.2", Alpha, bom: T(20), tags: ["release"], latest: true),
+            P(Beta, "Beta", null, Atlas),
+            P(Beta10, "Beta", "1.0", Beta, bom: T(5)),
+            P(Nova, "Nova", null, null),
+            P(Gamma20, "Gamma", "2.0", Nova, bom: T(15), latest: true),
             P(Secret, "Lab Secret", "1.0", null, bom: T(3)),
         ]);
         for (var i = 0; i < d.Projects.Count; i++)
@@ -85,12 +85,12 @@ internal sealed class FakeDTrack(ServerCapabilities capabilities) : IDTrackClien
             d.Projects[i] = p with { HasChildren = d.Projects.Any(c => c.ParentUuid == p.Uuid) };
         }
 
-        d.Comp(Xpr30, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
-        d.Comp(Xpr31, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
-        d.Comp(Xpr32, "000001", "org.apache.logging.log4j", "log4j-core", "2.17.1", "maven");
-        d.Comp(Xpr32, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
-        d.Comp(Xsr10, "000003", null, "lodash", "4.17.15", "npm");
-        d.Comp(Rainin20, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
+        d.Comp(Alpha30, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
+        d.Comp(Alpha31, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
+        d.Comp(Alpha32, "000001", "org.apache.logging.log4j", "log4j-core", "2.17.1", "maven");
+        d.Comp(Alpha32, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
+        d.Comp(Beta10, "000003", null, "lodash", "4.17.15", "npm");
+        d.Comp(Gamma20, "000002", "com.fasterxml.jackson.core", "jackson-databind", "2.13.0", "maven");
         d.Comp(Secret, "000001", "org.apache.logging.log4j", "log4j-core", "2.14.1", "maven");
 
         d.Vuln("2a000000-0000-4000-8000-000000000001", "NVD", Log4Shell, "CRITICAL", 10.0, 0.97, "Log4Shell", [new("GITHUB", "GHSA-jfh8-c2jp-5v3q")], "log4j-core@2.14.1");
@@ -98,13 +98,13 @@ internal sealed class FakeDTrack(ServerCapabilities capabilities) : IDTrackClien
         d.Vuln("2a000000-0000-4000-8000-000000000003", "NVD", Jackson, "HIGH", 7.5, 0.01, "jackson-databind deep wrapper array nesting", [], "jackson-databind@2.13.0");
         d.Vuln("2a000000-0000-4000-8000-000000000004", "GITHUB", LodashGhsa, "HIGH", 7.4, 0.05, "Prototype pollution in lodash", [new("NVD", LodashCve)], "lodash@4.17.15");
 
-        d.SetAnalysis(Xpr31, "log4j-core", Log4j44832, new DtAnalysis("NOT_AFFECTED", "CODE_NOT_REACHABLE", null, "JDBC appender is not configured.", false,
+        d.SetAnalysis(Alpha31, "log4j-core", Log4j44832, new DtAnalysis("NOT_AFFECTED", "CODE_NOT_REACHABLE", null, "JDBC appender is not configured.", false,
             [new DtComment(T(12), "Max Muster", "Analysis: NOT_SET → NOT_AFFECTED")]));
-        d.SetAnalysis(Xpr30, "log4j-core", Log4j44832, new DtAnalysis("EXPLOITABLE", null, null, null, false, []));
-        d.SetAnalysis(Xpr32, "log4j-core", Log4j44832, new DtAnalysis("IN_TRIAGE", null, null, null, false, []));
+        d.SetAnalysis(Alpha30, "log4j-core", Log4j44832, new DtAnalysis("EXPLOITABLE", null, null, null, false, []));
+        d.SetAnalysis(Alpha32, "log4j-core", Log4j44832, new DtAnalysis("IN_TRIAGE", null, null, null, false, []));
 
-        d.Violations.Add((Xpr31, new DtViolation("3b000000-0000-4000-8000-000000000001", "SECURITY", "FAIL", d.Component(Xpr31, "log4j-core"), "No critical vulnerabilities", "SEVERITY IS CRITICAL", null, false, T(20), null)));
-        d.Violations.Add((Xpr32, new DtViolation("3b000000-0000-4000-8000-000000000002", "LICENSE", "WARN", d.Component(Xpr32, "jackson-databind"), "Approved licenses", "LICENSE_GROUP IS_NOT Permissive", null, false, T(20), null)));
+        d.Violations.Add((Alpha31, new DtViolation("3b000000-0000-4000-8000-000000000001", "SECURITY", "FAIL", d.Component(Alpha31, "log4j-core"), "No critical vulnerabilities", "SEVERITY IS CRITICAL", null, false, T(20), null)));
+        d.Violations.Add((Alpha32, new DtViolation("3b000000-0000-4000-8000-000000000002", "LICENSE", "WARN", d.Component(Alpha32, "jackson-databind"), "Approved licenses", "LICENSE_GROUP IS_NOT Permissive", null, false, T(20), null)));
         return d;
     }
 

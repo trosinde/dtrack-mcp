@@ -18,7 +18,7 @@ public sealed record ApprovalRequest
     /// <summary>Dependency-Track connection name, e.g. "PROD".</summary>
     public string? Connection { get; init; }
 
-    /// <summary>Paths of the projects the call touches ("Balances / XPR / XPR 3.2").</summary>
+    /// <summary>Paths of the projects the call touches ("Atlas / Alpha / Alpha 3.2").</summary>
     public IReadOnlyList<string> Projects { get; init; } = [];
 
     /// <summary>For a single project: its chain of UUIDs from the root (to explain which level asks).</summary>
@@ -27,7 +27,7 @@ public sealed record ApprovalRequest
     /// <summary>Number of findings the call changes (write tools); null for reads.</summary>
     public int? FindingCount { get; init; }
 
-    /// <summary>e.g. "Claude Code wants to set ‹not affected› for CVE-2024-1234 in 5 versions of XPR".</summary>
+    /// <summary>e.g. "Claude Code wants to set ‹not affected› for CVE-2024-1234 in 5 versions of Alpha".</summary>
     public string Title { get; init; } = "";
 
     /// <summary>Tool, connection and projects. Comment and details texts are shown only here, never logged.</summary>
@@ -66,7 +66,7 @@ public sealed record WriteApproval
     /// <summary>"set analysis" or "copy analysis".</summary>
     public string Action { get; init; } = "";
 
-    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of XPR".</summary>
+    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of Alpha".</summary>
     public string Phrase { get; init; } = "";
 
     /// <summary>The text of the Allow button after "Allow – ", e.g. "set 5".</summary>

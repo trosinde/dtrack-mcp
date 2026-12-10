@@ -11,37 +11,49 @@ public sealed class HierarchyTests
     public void Tree_has_nodes_leaves_and_paths()
     {
         var tree = Sample();
-        Assert.Equal(["Balances", "Lab Secret 1.0", "Pipettes"], tree.Roots.Select(r => r.Label));
-        Assert.Equal("Balances / XPR / XPR 3.2", tree.PathOf(FakeDTrack.Xpr32));
-        Assert.Equal(["XPR 3.2", "XPR 3.1", "XPR 3.0"], tree.ChildrenOf(FakeDTrack.Xpr).Select(n => n.Label));
-        Assert.Equal(4, tree.LeavesUnder(FakeDTrack.Balances).Count);
+        Assert.Equal(["Atlas", "Lab Secret 1.0", "Nova"], tree.Roots.Select(r => r.Label));
+        Assert.Equal("Atlas / Alpha / Alpha 3.2", tree.PathOf(FakeDTrack.Alpha32));
+        Assert.Equal(["Alpha 3.2", "Alpha 3.1", "Alpha 3.0"], tree.ChildrenOf(FakeDTrack.Alpha).Select(n => n.Label));
+        Assert.Equal(4, tree.LeavesUnder(FakeDTrack.Atlas).Count);
         Assert.True(tree.IsLeaf(tree.Find(FakeDTrack.Secret)!));
-        Assert.False(tree.IsLeaf(tree.Find(FakeDTrack.Xpr)!));
-        Assert.Equal([FakeDTrack.Xpr32, FakeDTrack.Xpr, FakeDTrack.Balances], tree.Chain(FakeDTrack.Xpr32).Select(n => n.Uuid));
+        Assert.False(tree.IsLeaf(tree.Find(FakeDTrack.Alpha)!));
+        Assert.Equal([FakeDTrack.Alpha32, FakeDTrack.Alpha, FakeDTrack.Atlas], tree.Chain(FakeDTrack.Alpha32).Select(n => n.Uuid));
     }
 
     [Fact]
     public void Invisible_parents_become_placeholders_with_their_name()
     {
         var dt = FakeDTrack.Sample();
-        var visible = dt.Projects.Where(p => p.Uuid is FakeDTrack.Xpr31 or FakeDTrack.Xpr32 or FakeDTrack.Rainin20)
-            .Select(p => p.Uuid == FakeDTrack.Rainin20 ? p with { ParentName = "Pipettes" } : p).ToList();
+        var visible = dt.Projects.Where(p => p.Uuid is FakeDTrack.Alpha31 or FakeDTrack.Alpha32 or FakeDTrack.Gamma20)
+            .Select(p => p.Uuid == FakeDTrack.Gamma20 ? p with { ParentName = "Nova" } : p).ToList();
         var tree = DTrackSession.BuildTree(visible);
-        var xpr = tree.Find(FakeDTrack.Xpr)!;
-        Assert.True(xpr.IsPlaceholder);
-        Assert.Equal("(not visible)", xpr.Name);
-        Assert.Equal("Pipettes", tree.Find(FakeDTrack.Pipettes)!.Name);
-        Assert.Equal("(not visible) / XPR 3.2", tree.PathOf(FakeDTrack.Xpr32));
+        var alpha = tree.Find(FakeDTrack.Alpha)!;
+        Assert.True(alpha.IsPlaceholder);
+        Assert.Equal("(not visible)", alpha.Name);
+        Assert.Equal("Nova", tree.Find(FakeDTrack.Nova)!.Name);
+        Assert.Equal("(not visible) / Alpha 3.2", tree.PathOf(FakeDTrack.Alpha32));
         Assert.Equal(3, tree.Leaves().Count);
         Assert.Empty(tree.Match("(not visible)"));
     }
 
+    [Fact]
+    public void Applied_snapshot_keeps_the_name_of_an_invisible_parent()
+    {
+        using var dir = new TempDir();
+        var visible = FakeDTrack.Sample().Projects.Where(p => p.Uuid == FakeDTrack.Gamma20).Select(p => p with { ParentName = "Nova" }).ToList();
+        var store = new HierarchyStore(dir.AppPaths);
+        store.Save("c1", DTrackSession.BuildTree(visible).All, DateTimeOffset.UnixEpoch);
+        var placeholder = store.Load("c1")!.Tree().Find(FakeDTrack.Nova)!;
+        Assert.True(placeholder.IsPlaceholder);
+        Assert.Equal("Nova", placeholder.Label);
+    }
+
     [Theory]
-    [InlineData("XPR 3.2", FakeDTrack.Xpr32)]
-    [InlineData("xpr / xpr 3.2", FakeDTrack.Xpr32)]
-    [InlineData("Balances / XPR", FakeDTrack.Xpr)]
+    [InlineData("Alpha 3.2", FakeDTrack.Alpha32)]
+    [InlineData("alpha / alpha 3.2", FakeDTrack.Alpha32)]
+    [InlineData("Atlas / Alpha", FakeDTrack.Alpha)]
     [InlineData("Lab Secret", FakeDTrack.Secret)]
-    [InlineData(FakeDTrack.Rainin20, FakeDTrack.Rainin20)]
+    [InlineData(FakeDTrack.Gamma20, FakeDTrack.Gamma20)]
     public void Match_finds_by_path_label_name_or_uuid(string reference, string uuid)
     {
         Assert.Equal(uuid, Assert.Single(Sample().Match(reference)).Uuid);
@@ -51,8 +63,8 @@ public sealed class HierarchyTests
     public void Name_matches_the_node_and_versions_are_listed_newest_first()
     {
         var tree = Sample();
-        Assert.Equal(FakeDTrack.Xpr, Assert.Single(tree.Match("XPR")).Uuid);
-        Assert.Equal(["3.2", "3.1", "3.0"], tree.VersionsOf("XPR").Where(n => n.Version is not null).Select(n => n.Version));
+        Assert.Equal(FakeDTrack.Alpha, Assert.Single(tree.Match("Alpha")).Uuid);
+        Assert.Equal(["3.2", "3.1", "3.0"], tree.VersionsOf("Alpha").Where(n => n.Version is not null).Select(n => n.Version));
         Assert.Empty(tree.Match("Nope"));
     }
 
@@ -85,16 +97,16 @@ public sealed class HierarchyTests
         Assert.Equal(tree.Count, applied.Tree().Count);
 
         var dt = FakeDTrack.Sample();
-        dt.Projects.RemoveAll(p => p.Uuid == FakeDTrack.Xsr10);
+        dt.Projects.RemoveAll(p => p.Uuid == FakeDTrack.Beta10);
         var i = dt.Projects.FindIndex(p => p.Uuid == FakeDTrack.Secret);
-        dt.Projects[i] = dt.Projects[i] with { ParentUuid = FakeDTrack.Pipettes };
-        dt.Projects.Add(new DtProject("0b000000-0000-4000-8000-000000000033", "XPR", "3.3", FakeDTrack.Xpr, true, false, null, [], null));
+        dt.Projects[i] = dt.Projects[i] with { ParentUuid = FakeDTrack.Nova };
+        dt.Projects.Add(new DtProject("0b000000-0000-4000-8000-000000000033", "Alpha", "3.3", FakeDTrack.Alpha, true, false, null, [], null));
         var changes = HierarchyStore.Diff(applied.Tree(), DTrackSession.BuildTree(dt.Projects));
 
         Assert.Equal(3, changes.Count);
-        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.New, NewPath: "Balances / XPR / XPR 3.3" });
-        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.Moved, OldPath: "Lab Secret 1.0", NewPath: "Pipettes / Lab Secret 1.0" });
-        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.Removed, OldPath: "Balances / XSR / XSR 1.0" });
+        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.New, NewPath: "Atlas / Alpha / Alpha 3.3" });
+        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.Moved, OldPath: "Lab Secret 1.0", NewPath: "Nova / Lab Secret 1.0" });
+        Assert.Contains(changes, c => c is { Kind: HierarchyChangeKind.Removed, OldPath: "Atlas / Beta / Beta 1.0" });
         store.Delete("c1");
         Assert.Null(store.Load("c1"));
     }
@@ -104,17 +116,17 @@ public sealed class HierarchyTests
     {
         var applied = Sample();
         var dt = FakeDTrack.Sample();
-        var i = dt.Projects.FindIndex(p => p.Uuid == FakeDTrack.Xpr32);
-        dt.Projects[i] = dt.Projects[i] with { ParentUuid = FakeDTrack.Pipettes };
+        var i = dt.Projects.FindIndex(p => p.Uuid == FakeDTrack.Alpha32);
+        dt.Projects[i] = dt.Projects[i] with { ParentUuid = FakeDTrack.Nova };
         var view = new TreeView(DTrackSession.BuildTree(dt.Projects), applied, dt.Projects);
 
-        var scope = view.Scope(FakeDTrack.Xpr32);
-        Assert.Equal([FakeDTrack.Xpr32, FakeDTrack.Xpr, FakeDTrack.Balances], scope.Chain);
-        Assert.Equal("Pipettes / XPR 3.2", scope.Path);
+        var scope = view.Scope(FakeDTrack.Alpha32);
+        Assert.Equal([FakeDTrack.Alpha32, FakeDTrack.Alpha, FakeDTrack.Atlas], scope.Chain);
+        Assert.Equal("Nova / Alpha 3.2", scope.Path);
 
         // Not in the applied tree yet: the live chain applies.
-        dt.Projects.Add(new DtProject("0b000000-0000-4000-8000-000000000033", "XPR", "3.3", FakeDTrack.Xpr, true, false, null, [], null));
+        dt.Projects.Add(new DtProject("0b000000-0000-4000-8000-000000000033", "Alpha", "3.3", FakeDTrack.Alpha, true, false, null, [], null));
         view = new TreeView(DTrackSession.BuildTree(dt.Projects), applied, dt.Projects);
-        Assert.Equal(["0b000000-0000-4000-8000-000000000033", FakeDTrack.Xpr, FakeDTrack.Balances], view.Scope("0b000000-0000-4000-8000-000000000033").Chain);
+        Assert.Equal(["0b000000-0000-4000-8000-000000000033", FakeDTrack.Alpha, FakeDTrack.Atlas], view.Scope("0b000000-0000-4000-8000-000000000033").Chain);
     }
 }

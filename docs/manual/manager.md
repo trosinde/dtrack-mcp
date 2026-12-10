@@ -45,13 +45,13 @@ Without a connection the Manager opens the wizard (later: **+ Connection**):
 
 ## Approvals
 
-For a tool in mode **Ask** a window appears: “Claude Code wants to read findings in Balances / XPR / XPR 3.2”,
+For a tool in mode **Ask** a window appears: “Claude Code wants to read findings in Atlas / Alpha / Alpha 3.2”,
 with tool, connection, projects, the data sent and why it asks. **Allow** runs the call, **Deny** refuses it
 (“Denied by the user”). Without an answer the call is denied after 2 minutes (“Denied in 1:24”). Several
 requests stack; a call over several projects is asked once.
 
 A write is asked when it is executed, not at the dry run. The window names the action (“Claude Code wants
-to set ‹not affected› for CVE-2021-44832 in 3 versions of XPR”), the number of changes and skipped targets,
+to set ‹not affected› for CVE-2021-44832 in 3 versions of Alpha”), the number of changes and skipped targets,
 the preview and how many findings changed since it, the source of a copy, the comment that will be added,
 the new assessment (state, justification, response, suppressed, details) and the targets with version,
 component and state before → after. The button says how many: **Allow 3 changes**. Comment and details text

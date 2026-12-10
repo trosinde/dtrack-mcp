@@ -11,7 +11,7 @@ public sealed record PreviewTarget
 {
     public required string ProjectUuid { get; init; }
 
-    /// <summary>"Balances / XPR / XPR 3.2".</summary>
+    /// <summary>"Atlas / Alpha / Alpha 3.2".</summary>
     public required string Path { get; init; }
 
     public string? Version { get; init; }
@@ -51,7 +51,7 @@ public sealed record WritePreview
 
     public required string Tool { get; init; }
 
-    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of XPR".</summary>
+    /// <summary>"set ‹not affected› for CVE-2024-1234 in 5 versions of Alpha".</summary>
     public required string Phrase { get; init; }
 
     /// <summary>Comment as written to Dependency-Track (the attribution line included).</summary>

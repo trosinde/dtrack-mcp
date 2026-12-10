@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tools and permissions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F43C8}a:hover{color:#1F2E99}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font-size:13px}
+.t th,.t td{border-bottom:1px solid #ECEEF2;padding:10px 12px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5B6270;background:#F6F7F9}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.p{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px}
+.ok{background:#E7F6EE;color:#0E5C30}.ask{background:#FFF4CC;color:#5C4300}.blk{background:#FDE8E6;color:#8A1A12}
+.inh{opacity:.45}
+</style>
+</helmet>
+<div style="min-height: 920px; background: #F6F7F9; color: #16181D; font-family: Inter, sans-serif; display: flex; flex-wrap: wrap;">
+
+<nav aria-label="Main" style="flex: 0 0 232px; box-sizing: border-box; padding: 20px 14px; background: #FFFFFF; border-right: 1px solid #ECEEF2; display: flex; flex-direction: column; gap: 4px;">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px;">
+<svg width="30" height="30" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="24" fill="#2F43C8"></rect><path d="M38 36 L27 50 M38 36 L49 50" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path><circle cx="38" cy="30" r="8" fill="#FFFFFF"></circle><circle cx="26" cy="56" r="8" fill="#FFFFFF"></circle><circle cx="50" cy="56" r="8" fill="#7FE3B4"></circle><circle cx="64" cy="64" r="15" fill="none" stroke="#FFFFFF" stroke-width="7"></circle><path d="M75 75 L85 85" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path></svg>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px;">DTrack MCP</strong>
+</div>
+<a href="Connection.dc.html" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Connections</a>
+<a href="Permissions.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #EEF0FC; color: #2F43C8; font-weight: 600; text-decoration: none; font-size: 14px;">Tools &amp; permissions</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Activity log</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Clients</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Settings</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">Tools &amp; permissions</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6270;">Levels: group → tool → connection → product tree → release. The deepest level that is set applies.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px;">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6270;">Connection
+<select style="min-height: 40px; border: 1px solid #C9CDD5; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; color: #16181D; background: #FFFFFF;"><option>Dependency-Track (prod)</option></select></label>
+<button style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9CDD5; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Rescan</button>
+<button style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #2F43C8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Save</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3D434F;">
+<span class="p ok">Allowed</span><span>runs right away</span>
+<span class="p ask">Ask</span><span>approval window, denied after 2 min</span>
+<span class="p blk">Blocked</span><span>not offered</span>
+<span class="p ok inh">faded</span><span>inherited from the level above</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; overflow-x: auto;">
+<table class="t">
+<thead>
+<tr>
+<th scope="col" style="width: 32%;">Level</th>
+<th scope="col" style="width: 10%;">Search</th>
+<th scope="col" style="width: 10%;">Findings</th>
+<th scope="col" style="width: 10%;">Policies</th>
+<th scope="col" style="width: 11%;">Triage read</th>
+<th scope="col" style="width: 11%;">Triage write</th>
+<th scope="col" style="width: 16%;">Effective rights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="font-weight: 600;"><div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Dependency-Track (prod)<span style="font-size: 12px; font-weight: 400; color: #5B6270;">connection · 5.2.2</span></div></th>
+<td><span class="p ok">Allowed</span></td><td><span class="p ok">Allowed</span></td><td><span class="p ok">Allowed</span></td><td><span class="p ok">Allowed</span></td><td><span class="p blk">Blocked</span></td>
+<td><br></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 22px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Product Line A</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk inh">Blocked</span></td>
+<td><br></td>
+</tr>
+<tr style="background: #F8F9FE;">
+<th scope="row" style="font-weight: 500;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Product Alpha<span style="font-size: 12px; font-weight: 400; color: #5B6270;">4 releases</span></div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ask">Ask</span></td>
+<td><br></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 400;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 90px;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7FE3B4;"></span>Alpha 3.2.0</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ask inh">Ask</span></td>
+<td><span style="font-size: 12px; color: #0E5C30;">read · write · policy</span></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 400;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 90px;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7FE3B4;"></span>Alpha 3.1.4</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ask inh">Ask</span></td>
+<td><span style="font-size: 12px; color: #0E5C30;">read · write · policy</span></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 400;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 90px;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C9CDD5;"></span>Alpha 2.8.1<span style="font-size: 12px; color: #5B6270;">override</span></div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk">Blocked</span></td>
+<td><span style="font-size: 12px; color: #0E5C30;">read · write · policy</span></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Product Beta</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk inh">Blocked</span></td>
+<td><br></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 400;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 90px;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C9CDD5;"></span>Beta 2.1.0</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk">Blocked</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk inh">Blocked</span></td>
+<td><span style="font-size: 12px; color: #3D434F;">read · <span style="color: #B42318; font-weight: 600;">policy: no</span></span></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500; color: #8A909C;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 22px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A909C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Product Line B<span style="font-size: 12px; font-weight: 400;">not visible · placeholder</span></div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk inh">Blocked</span></td>
+<td><span style="font-size: 12px; color: #8A909C;">n/a</span></td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 400;"><div style="display: flex; align-items: center; gap: 8px; padding-left: 68px;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C9CDD5;"></span>Gamma 1.4.0</div></th>
+<td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p ok inh">Allowed</span></td><td><span class="p blk inh">Blocked</span></td>
+<td><span style="font-size: 12px; color: #8A909C;">?</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.5;">Effective = the more restrictive of mode and effective rights. Triage write starts Blocked at the connection; set it to Ask on a product to allow assessments there. Green dot = release with assessed findings, grey = open findings. A greyed node is a parent the key cannot see; it only passes settings down. Product names are examples.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

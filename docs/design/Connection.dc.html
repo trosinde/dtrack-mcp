@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F43C8}a:hover{color:#1F2E99}
+.r{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:13px}
+.r th,.r td{border-bottom:1px solid #ECEEF2;padding:10px 14px;text-align:left}
+.r thead th{font-size:12px;font-weight:600;color:#5B6270;background:#F6F7F9}
+.r tbody tr:last-child th,.r tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 940px; background: #F6F7F9; color: #16181D; font-family: Inter, sans-serif; display: flex; flex-wrap: wrap;">
+
+<nav aria-label="Main" style="flex: 0 0 232px; box-sizing: border-box; padding: 20px 14px; background: #FFFFFF; border-right: 1px solid #ECEEF2; display: flex; flex-direction: column; gap: 4px;">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px;">
+<svg width="30" height="30" viewBox="0 0 104 104" aria-hidden="true"><rect x="2" y="2" width="100" height="100" rx="24" fill="#2F43C8"></rect><path d="M38 36 L27 50 M38 36 L49 50" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path><circle cx="38" cy="30" r="8" fill="#FFFFFF"></circle><circle cx="26" cy="56" r="8" fill="#FFFFFF"></circle><circle cx="50" cy="56" r="8" fill="#7FE3B4"></circle><circle cx="64" cy="64" r="15" fill="none" stroke="#FFFFFF" stroke-width="7"></circle><path d="M75 75 L85 85" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path></svg>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px;">DTrack MCP</strong>
+</div>
+<a href="Connection.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #EEF0FC; color: #2F43C8; font-weight: 600; text-decoration: none; font-size: 14px;">Connections</a>
+<a href="Permissions.dc.html" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Tools &amp; permissions</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Activity log</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Clients</a>
+<a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3D434F; text-decoration: none; font-size: 14px;">Settings</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; max-width: 1040px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">Dependency-Track (prod)</h1>
+<p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #0E5C30;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #12A150;"></span>Connected · Dependency-Track 5.2.2 · tested today 08:41</p>
+</div>
+<div style="display: flex; gap: 10px;">
+<button style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9CDD5; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Test connection</button>
+<button style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #2F43C8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Save</button>
+</div>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; padding: 22px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px;">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Name
+<input value="Dependency-Track (prod)" style="min-height: 40px; border: 1px solid #C9CDD5; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400;"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Server URL (API)
+<input value="https://dtrack.example.internal" style="min-height: 40px; border: 1px solid #C9CDD5; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400;"></label>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
+<span style="font-weight: 600;">API key</span>
+<div style="display: flex; gap: 8px; align-items: center;">
+<span style="flex: 1; min-height: 40px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px; border: 1px solid #ECEEF2; border-radius: 8px; background: #F6F7F9; font-family: ui-monospace, monospace; color: #5B6270;">odt_••••••••••••••••3f9A</span>
+<button style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9CDD5; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">Replace</button>
+</div>
+<span style="color: #5B6270;">Encrypted for your Windows user. Cannot be shown again.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
+<span style="font-weight: 600;">Key expiry</span>
+<div style="min-height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; background: #FFF4CC; color: #5C4300;">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: #F5B800;"></span>
+<strong style="font-size: 14px;">Expires 16 Dec 2026</strong><span>in 6 days</span>
+</div>
+<span style="color: #5B6270;">Green &gt; 7 days · yellow ≤ 7 days · red expired. Team keys show «no expiry».</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600;">Effective rights of this key</h2>
+<div style="background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; overflow-x: auto;">
+<table class="r">
+<thead>
+<tr>
+<th scope="col" style="width: 34%;">Permission in Dependency-Track</th>
+<th scope="col" style="width: 12%;">Granted</th>
+<th scope="col" style="width: 54%;">Unlocks</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="font-family: ui-monospace, monospace; font-weight: 500;">VIEW_PORTFOLIO</th><td><span style="font-weight: 600; color: #0E5C30;">yes</span></td><td>Product tree, releases, components</td></tr>
+<tr><th scope="row" style="font-family: ui-monospace, monospace; font-weight: 500;">VIEW_VULNERABILITY</th><td><span style="font-weight: 600; color: #0E5C30;">yes</span></td><td>Search, Findings, Triage read</td></tr>
+<tr><th scope="row" style="font-family: ui-monospace, monospace; font-weight: 500;">VIEW_POLICY_VIOLATION</th><td><span style="font-weight: 600; color: #0E5C30;">yes</span></td><td>Policies</td></tr>
+<tr><th scope="row" style="font-family: ui-monospace, monospace; font-weight: 500;">VULNERABILITY_ANALYSIS_UPDATE</th><td><span style="font-weight: 600; color: #0E5C30;">yes</span></td><td>Triage write (still limited by mode)</td></tr>
+<tr><th scope="row" style="font-family: ui-monospace, monospace; font-weight: 500;">Portfolio access</th><td><span style="font-weight: 600; color: #5C4300;">limited</span></td><td>Key sees 3 of the product branches; the rest is hidden by Dependency-Track</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600;">Audit trail</h2>
+<div style="background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px;">
+<label style="display: flex; align-items: center; gap: 10px;"><input type="checkbox" checked style="width: 18px; height: 18px;">Add a comment to every assessment change</label>
+<div style="font-family: ui-monospace, monospace; font-size: 13px; background: #F6F7F9; border-radius: 8px; padding: 10px 12px; color: #3D434F;">Set by trosin via Claude Code (DTrack MCP) · 2026-12-10 09:14</div>
+<span style="font-size: 13px; color: #5B6270;">The key is shared by the whole area, so Dependency-Track cannot tell who changed what. This comment can.</span>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

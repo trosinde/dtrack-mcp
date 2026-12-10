@@ -178,7 +178,7 @@ if (-not $rs) {
 }
 
 if (-not $SkipCertificate) {
-    $secrets = (gh secret list --repo $Repo --json name | ConvertFrom-Json).name
+    $secrets = @(gh secret list --repo $Repo --json name | ConvertFrom-Json | ForEach-Object name)
     foreach ($s in 'SIGNING_PFX_BASE64', 'SIGNING_PFX_PASSWORD') {
         if ($secrets -notcontains $s) { $diffs.Add("secret $s missing") }
     }

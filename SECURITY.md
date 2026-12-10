@@ -10,8 +10,7 @@ You will get an answer as soon as the maintainer has reviewed the report.
 
 ## Release signature
 
-Releases are signed with the self-signed certificate `CN=DTrack MCP Manager`. `build/Setup-Repository.ps1`
-creates it once and writes the public part to `build/signing/DTrackMcp.cer`; its SHA-1 thumbprint is listed
-here as soon as the certificate exists:
+Releases are signed with the self-signed certificate `CN=DTrack MCP Manager`. The public part is
+`build/signing/DTrackMcp.cer`, valid until 2029-12-09:
 
-- SHA-1 thumbprint: *not created yet*
+- SHA-1 thumbprint: `1ABD70A246018529724A8C215F77D3438200B46A`

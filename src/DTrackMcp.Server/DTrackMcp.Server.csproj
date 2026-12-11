@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>dtrack-mcp</AssemblyName>
     <RootNamespace>DTrackMcp.Server</RootNamespace>
+    <ApplicationIcon>..\DTrackMcp.Manager\Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" />

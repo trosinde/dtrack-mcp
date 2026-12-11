@@ -2,8 +2,8 @@
 
 ## Context
 
-- The repository is public, .NET 10, with WPF projects that build on Linux thanks to `EnableWindowsTargeting`.
-  `ci.yml` builds and tests on Windows and Linux; `release.yml` publishes on a tag.
+- The repository is public, .NET 10, with a WPF tray app; with `EnableWindowsTargeting` (passed to `dotnet restore`)
+  its packages restore on Linux. `ci.yml` builds and tests on Windows and Linux.
 - Code scanning is free for public repositories; CodeQL default setup is not enabled here, so an advanced setup
   (own workflow) can upload results.
 - Other MCP servers of the owner get the same change with the same job names, so the checks look alike everywhere.

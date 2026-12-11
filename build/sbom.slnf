@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "../DTrackMcp.sln",
+    "projects": [
+      "src/DTrackMcp.Server/DTrackMcp.Server.csproj",
+      "src/DTrackMcp.Manager/DTrackMcp.Manager.csproj"
+    ]
+  }
+}

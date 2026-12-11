@@ -90,9 +90,9 @@ jobs:
         with:
           global-json-file: global.json
 
-      # EnableWindowsTargeting (Directory.Build.props) lets the WPF projects restore on Linux.
+      # EnableWindowsTargeting lets the WPF projects restore on Linux (no build needed for the SBOM).
       - name: Restore
-        run: dotnet restore DTrackMcp.sln
+        run: dotnet restore DTrackMcp.sln -p:EnableWindowsTargeting=true
 
       - name: SBOM (CycloneDX)
         run: |

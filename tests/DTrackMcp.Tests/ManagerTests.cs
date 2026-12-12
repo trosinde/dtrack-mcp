@@ -269,18 +269,17 @@ public class ClientSetupTests
     };
 
     [Fact]
-    public async Task Every_client_card_shows_a_setup_prompt_to_copy_first()
+    public async Task Every_client_side_has_a_setup_prompt_to_copy()
     {
         await using var m = new ManagerHarness();
         var vm = new ClientsViewModel(m.Ctx);
-        Assert.Equal(4, vm.Cards.Count);
+        Assert.Equal(5, vm.Cards.Count);
         foreach (var card in vm.Cards)
         {
-            Assert.Equal(m.Ctx.Clients.Prompt(card.Kind), card.Prompt);
-            Assert.StartsWith("Paste into ", card.PromptTarget, StringComparison.Ordinal);
-            var first = card.Actions[0];
-            Assert.Equal(("Copy prompt", true), (first.Text, first.IsPrimary));
-            first.Command.Execute(null);
+            Assert.True(card.HasPrompt);
+            Assert.Equal(m.Ctx.Clients.Prompt(card.Kind!.Value), card.Prompt);
+            Assert.Equal(ClientSetupService.PromptTarget(card.Kind.Value), card.PromptTarget);
+            card.CopyPromptCommand!.Execute(null);
             Assert.Equal(card.Prompt, m.Dialogs.Clipboard);
             Assert.DoesNotContain("odt_", card.Prompt, StringComparison.Ordinal);
         }
@@ -358,18 +357,20 @@ public class ClientSetupTests
 
         Assert.Equal("dependency-track", ClientSetupService.ServerName);
         Assert.StartsWith("claude mcp add --scope user dependency-track -- ", setup.ClaudeCodeCommand);
-        Assert.Contains(setup.WslExePath, setup.Snippet(ClientKind.OpenCodeWsl));
+        Assert.Contains(setup.OpenCodeWslExePath, setup.Snippet(ClientKind.OpenCodeWsl));
     }
 
     [Theory]
     [InlineData(ClientKind.ClaudeCode, "claude-code")]
-    [InlineData(ClientKind.OpenCodeWsl, "opencode")]
+    [InlineData(ClientKind.OpenCode, "opencode")]
     [InlineData(ClientKind.ClaudeDesktop, "claude-ai")]
+    [InlineData(ClientKind.CopilotCli, "github-copilot-developer")]
     [InlineData(ClientKind.VsCode, "Visual Studio Code")]
     public void Handshake_names_match_their_client(ClientKind kind, string name)
     {
         Assert.True(ClientSetupService.Matches(kind, name));
-        Assert.Equal(1, Enum.GetValues<ClientKind>().Count(k => ClientSetupService.Matches(k, name)));
+        // OpenCode reports the same name on Windows and in WSL; the Overview has one row for both.
+        Assert.Equal(1, Enum.GetValues<ClientKind>().Count(k => k != ClientKind.OpenCodeWsl && ClientSetupService.Matches(k, name)));
     }
 
     [Fact]
@@ -383,22 +384,28 @@ public class ClientSetupTests
     }
 
     [Fact]
-    public void Try_it_asks_about_cves_on_the_default_connection()
+    public void Test_question_asks_about_a_cve_and_the_product()
     {
-        Assert.Equal("“Which releases are affected by CVE-2021-44228?”", ClientSetupService.TryIt(null, null)[0]);
-        Assert.All(ClientSetupService.TryIt(null, null), q => Assert.DoesNotContain("PROD", q));
+        Assert.Equal("Test question after the restart: “Which releases are affected by CVE-2021-44228?”", ClientSetupService.TestQuestion(null));
+        Assert.Equal("Test question after the restart: “Which releases are affected by CVE-2021-44228?” or “What is new in the latest release of Atlas compared to the one before?”",
+            ClientSetupService.TestQuestion("Atlas"));
     }
 
     [Fact]
-    public async Task Clients_page_try_it_names_connection_and_first_product()
+    public async Task Clients_page_copy_command_and_status()
     {
         await using var m = new ManagerHarness();
         var vm = new ClientsViewModel(m.Ctx);
 
-        Assert.Equal("“Which releases on PROD are affected by CVE-2021-44228?”", vm.TryIt[0]);
-        Assert.Contains("latest release of Atlas", vm.TryIt[1]);
-        Assert.Contains("CVE-2021-44832", vm.TryIt[2]);
-        Assert.Equal(["Claude Code", "OpenCode (WSL)", "Claude Desktop", "VS Code / Copilot"], vm.Cards.Select(c => c.Name));
+        Assert.Equal(["Claude", "GitHub Copilot", "OpenCode"], vm.Tools.Select(t => t.Name));
+        Assert.Equal(["Claude Code", "Claude Desktop", "Copilot CLI", "VS Code", "OpenCode"], vm.Cards.Select(c => c.Name));
+        Assert.All(vm.Cards, c => Assert.Equal("not set up", c.Status.Text));
+        Assert.All(vm.Cards, c => Assert.Contains("latest release of Atlas", c.TestQuestion));
+
+        vm.Cards[0].Actions.Single(a => a.Text == "Copy command").Command.Execute(null);
+        Assert.Equal(m.Ctx.Clients.ClaudeCodeCommand, m.Dialogs.Clipboard);
+        vm.Cards[1].Actions[0].Command.Execute(null);
+        Assert.Equal("set up", vm.Cards[1].Status.Text);
 
         vm.CopyPathCommand.Execute(null);
         Assert.EndsWith("dtrack-mcp.exe", m.Dialogs.Clipboard);

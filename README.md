@@ -9,7 +9,7 @@
 </div>
 
 You no longer want to click through projects, findings and analyses in OWASP Dependency-Track but simply ask – in
-Claude Code, Claude Desktop, OpenCode or VS Code with GitHub Copilot. DTrack MCP Manager connects your AI assistant to
+Claude Code, Claude Desktop, GitHub Copilot (CLI or VS Code) or OpenCode. DTrack MCP Manager connects your AI assistant to
 **Dependency-Track 5.x**: it researches a CVE across all products and releases, reads what is open in a release and,
 where you allow it, assesses findings. Your API key stays encrypted on your computer, and you decide on every product
 and release what the assistant may read, write or only do after your approval. For Windows, without admin rights.
@@ -49,12 +49,12 @@ Dependency-Track.
 
 ### Your assistant sets itself up
 
-The page “Clients” gives you a ready setup prompt for Claude Code, OpenCode (WSL), Claude Desktop and VS Code/Copilot.
-Paste it into the assistant, and it adds the server to its own configuration – with a backup of the file and without
-touching anything else. No API key and no server URL ever go into a client configuration. If you prefer, the card
-also has the `claude mcp add` command, “Write to config” or the JSON entry to copy.
+The page “Clients” gives you a ready setup prompt for Claude Code, Claude Desktop, GitHub Copilot CLI, VS Code and
+OpenCode (1.x and 2.x, also in WSL). Paste it into the assistant, and it adds the server to its own configuration –
+with a backup of the file and without touching anything else. No API key and no server URL ever go into a client
+configuration. If you prefer, add the server with one click or copy the command.
 
-<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude Code, OpenCode (WSL), Claude Desktop and VS Code / Copilot: the setup prompt, where to paste it, the config entry and the setup status">
+<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude, GitHub Copilot and OpenCode, a toggle between command-line and desktop variant and their setup status">
 
 ### Every call in the log
 
@@ -125,6 +125,8 @@ Done:
 - **Tool permissions** – “Allowed”, “Ask”, “Blocked” per group and tool on every level of the product tree, with
   approval window and hidden projects
 - **Tray manager** – connections, API keys, product tree, permissions, approvals, clients and activity log without JSON
+- **Unified client page** – one card per tool (Claude, GitHub Copilot, OpenCode), GitHub Copilot CLI, OpenCode 1.x/2.x
+  on Windows and in WSL
 - **Windows packages** – per-user setup with updates without admin rights, portable ZIP, signed releases with
   checksums, manual as PDF
 

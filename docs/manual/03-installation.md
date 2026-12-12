@@ -50,7 +50,7 @@ Differences from the setup:
 
 - No updates. The footer shows “Portable · no admin” and “Updates: off”. For a new version, extract the new ZIP file.
 - No Start menu entry. **Start with Windows** in the tray menu works here too and starts the Manager from the extracted folder.
-- The page **Clients** enters the actual path of `dtrack-mcp.exe` in the extracted folder: “Portable: the path changes when the folder is moved – then set the clients up again.”
+- The page **Clients** enters the actual path of `dtrack-mcp.exe` in the extracted folder: “Portable: the path changes when the folder is moved – then add the server again. Every change makes a backup of the client file first.”
 - The manual `DTrackMcp-Manual.pdf` is in the extracted folder.
 - The user data is in `%LOCALAPPDATA%\DTrackMcpData\`, as with the setup. Setup and portable version therefore share the same connections. For a separate data folder set `DTRACKMCP_DATA` (see [Reference](11-reference.md#environment-variables)).
 

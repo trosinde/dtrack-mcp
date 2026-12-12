@@ -143,8 +143,9 @@ The Manager adds the server under the name `dependency-track` and first makes a 
 |---|---|---|
 | Claude Code | `%USERPROFILE%\.claude.json` (entry via `claude mcp add --scope user`) | `mcpServers` |
 | Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` | `mcpServers` |
-| VS Code / GitHub Copilot | `%APPDATA%\Code\User\mcp.json` | `servers` |
-| OpenCode in WSL2 | `~/.config/opencode/opencode.json` inside WSL (copied by hand) | `mcp` |
+| GitHub Copilot CLI | `%USERPROFILE%\.copilot\mcp-config.json` | `mcpServers` |
+| VS Code / GitHub Copilot | `%APPDATA%\Code\User\mcp.json`, for a workspace `.vscode\mcp.json` | `servers` |
+| OpenCode | `%USERPROFILE%\.config\opencode\opencode.jsonc` or `opencode.json`; in WSL `~/.config/opencode/opencode.json` (copied by hand) | `mcp` (1.x) or `mcp` → `servers` (2.x) |
 
 No entry contains an API key or a server URL – only the path to `dtrack-mcp.exe` and `--stdio`.
 

@@ -90,8 +90,11 @@ When an API key expires within its reminder days, the connection turns yellow an
 | Message | Cause | Fix |
 |---|---|---|
 | Claude Code CLI (“claude”) not found. Copy the command and run it in a terminal. | `claude` is not on the search path | **Copy command** and run it in a terminal |
-| “Not added” – The file was not changed. … | The client's configuration file is faulty or cannot be written | Fix the file (the card shows “check” with the problem) or use **Copy JSON** |
-| Status “check” | The client's configuration file is not valid | Fix the file; the Manager writes nothing into a faulty file |
+| Copilot CLI (“copilot”) not found on PATH – copy the command or write the file. | `copilot` is not on the search path (`PATH`) | **Write to config** writes the entry without the CLI; or **Copy command** and run it in a terminal where `copilot` works |
+| “Not added” – The file was not changed. … | The client's configuration file is faulty or cannot be written | Fix the file (the side shows “File faulty” with the problem) or use **Copy prompt** and let the assistant do the setup. Without a reason text the file is read-only or open in the client: quit the client and try again |
+| Status “File faulty” | The client's configuration file is not valid JSON | Fix the file; the Manager writes nothing into a faulty file |
+| Status “check”: “dependency-track” is under “mcp” and under “mcp” → “servers” – keep one | OpenCode has the entry twice: directly under `mcp` (OpenCode 1.x) and under `mcp` → `servers` (OpenCode 2.x) | Keep the level of your OpenCode version (`opencode --version`) and delete the other entry; or **Remove** (clears both levels) and **Write to config**; or paste **Copy prompt** into OpenCode |
+| Status “copy to set up” | OpenCode in WSL: the Manager cannot see or write the file in WSL | **Copy JSON** or **Copy prompt**; check with the [test question](05-mcp-clients.md#test-question) |
 | The client reports that the server does not start | Wrong path, program blocked (AppLocker/WDAC) or uninstalled | Set the client up again on **Clients**; see [Installation](03-installation.md#applocker-and-wdac) |
 
 ## Updates

@@ -9,10 +9,10 @@ public class ClientPromptTests
 {
     private static ClientSetupService Setup(TempDir dir) => new(new ManagerEnvironment
     {
-        LocalAppData = Path.Combine(dir.Path, "Local"),
-        AppData = Path.Combine(dir.Path, "Roaming"),
+        LocalAppData = Path.Join(dir.Path, "Local"),
+        AppData = Path.Join(dir.Path, "Roaming"),
         UserProfile = dir.Path,
-        AppDirectory = Path.Combine(dir.Path, "Local", "DTrackMcp", "current"),
+        AppDirectory = Path.Join(dir.Path, "Local", "DTrackMcp", "current"),
     });
 
     private static readonly ClientKind[] All = [ClientKind.ClaudeCode, ClientKind.ClaudeDesktop, ClientKind.CopilotCli, ClientKind.VsCode, ClientKind.OpenCode];

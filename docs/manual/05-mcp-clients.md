@@ -2,7 +2,7 @@
 
 For your AI assistant to use the Dependency-Track tools, it must know the server. The page **Clients** in the Manager adds it with one click or provides a prompt with which the assistant sets itself up.
 
-![Page Clients with one card per tool: Claude, GitHub Copilot and OpenCode, each with a toggle between command-line and desktop variant](images/clients.png)
+![Page Clients with the cards Claude and GitHub Copilot, each with a toggle between command-line and desktop variant; the card OpenCode follows below](images/clients.png)
 
 The entry is the same for all clients:
 

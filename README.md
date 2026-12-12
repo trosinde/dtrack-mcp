@@ -54,7 +54,7 @@ OpenCode (1.x and 2.x, also in WSL). Paste it into the assistant, and it adds th
 with a backup of the file and without touching anything else. No API key and no server URL ever go into a client
 configuration. If you prefer, add the server with one click or copy the command.
 
-<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with one card each for Claude, GitHub Copilot and OpenCode, a toggle between command-line and desktop variant and their setup status">
+<img src="docs/assets/feature-clients.png" width="720" alt="Page Clients with the cards Claude and GitHub Copilot: toggle between command-line and desktop variant, setup status, command, buttons, setup prompt and test question">
 
 ### Every call in the log
 

@@ -31,11 +31,14 @@ The main window SHALL have the pages "Overview", "Connections", "Tools & permiss
 - **THEN** the Manager asks "Save changed permissions?" before leaving
 
 ### Requirement: Overview
-The Overview SHALL show the server status ("MCP server running" / "MCP server stopped") with "Stop"/"Resume" and "Restart", the active AI sessions, the figures from the log (calls today, assessments changed today, errors in 24 h, open approvals), one row per connection with version, key status pill and the key's rights ("read · write · policy", "?" when not tested), and the clients Claude Code, Claude Desktop, GitHub Copilot CLI, VS Code / Copilot and OpenCode with "active", "set up", "not set up" or "check".
+The Overview SHALL show the server status ("MCP server running" / "MCP server stopped") with "Stop"/"Resume" and "Restart", the active AI sessions, the figures from the log (calls today, assessments changed today, errors in 24 h, open approvals) and one row per connection with version, key status pill and the key's rights ("read · write · policy", "?" when not tested).
 
 #### Scenario: Stop from the Overview
 - **WHEN** the user clicks "Stop"
 - **THEN** every running server refuses calls until "Resume"
+
+### Requirement: Clients on the Overview
+The Overview SHALL list the clients Claude Code, Claude Desktop, GitHub Copilot CLI, VS Code / Copilot and OpenCode with "active", "set up", "not set up" or "check".
 
 #### Scenario: Copilot CLI listed
 - **WHEN** Copilot CLI is set up and not connected
@@ -120,19 +123,29 @@ The Activity log SHALL list the tool calls of today, 7 days or 30 days, newest f
 - **THEN** the details show job ID, user and client, connection, preview, approval and "<done> done, <skipped> skipped, <failed> failed"
 
 ### Requirement: Client setup
-The page "Clients" SHALL be titled "Connect MCP clients" and show the note that each client starts `dtrack-mcp.exe --stdio` itself and API keys stay in the user profile, the program path with the note that it stays the same after updates and "Copy path", and one card per tool: Claude (Claude Code, Claude Desktop), GitHub Copilot (Copilot CLI, VS Code) and OpenCode (OpenCode, OpenCode Desktop). It SHALL set up the server as "dependency-track". For Claude Code, Claude Desktop, Copilot CLI, VS Code and OpenCode the Manager SHALL detect whether a `dependency-track` entry pointing to `dtrack-mcp` exists and show "set up" or "not set up". Client configs MUST contain only the program path, never an API key or a server URL. Claude Code SHALL offer "Run", "Copy command" and "Remove".
+The page "Clients" SHALL be titled "Connect MCP clients" and show the note that each client starts `dtrack-mcp.exe --stdio` itself and API keys stay in the user profile, the program path with "Copy path", and one card per tool: Claude, GitHub Copilot and OpenCode. It SHALL set up the server as "dependency-track". Client configs MUST contain only the program path, never an API key or a server URL.
+
+#### Scenario: Path shown
+- **WHEN** the app runs from the installed location
+- **THEN** the path `%LOCALAPPDATA%\DTrackMcp\current\dtrack-mcp.exe` is shown with a copy button and the note that it stays the same after updates
+
+#### Scenario: Broken config
+- **WHEN** `claude_desktop_config.json` contains invalid JSON
+- **THEN** the side shows "File faulty", and "Write to config" reports "Not added" and the file is not changed
+
+### Requirement: Detect configured clients
+For Claude Code, Claude Desktop, Copilot CLI, VS Code and OpenCode the Manager SHALL detect whether a `dependency-track` entry pointing to `dtrack-mcp` exists and show "set up" or "not set up".
 
 #### Scenario: Detect existing entry
 - **WHEN** `claude_desktop_config.json` contains a server entry `dependency-track` pointing to `dtrack-mcp.exe`
 - **THEN** Claude Desktop shows "set up"
 
-#### Scenario: Path shown
-- **WHEN** the app runs from the installed location
-- **THEN** the path `%LOCALAPPDATA%\DTrackMcp\current\dtrack-mcp.exe` is shown with a copy button
+### Requirement: Claude Code command
+Claude Code SHALL offer "Run", which runs `claude mcp add --scope user dependency-track -- "<exe>" --stdio`, "Copy command" and "Remove".
 
-#### Scenario: Broken config
-- **WHEN** `claude_desktop_config.json` contains invalid JSON
-- **THEN** the side shows "File faulty", and "Write to config" reports "Not added" and the file is not changed
+#### Scenario: Claude CLI missing
+- **WHEN** `claude` is not on PATH and the user clicks "Run"
+- **THEN** the Manager says that the CLI was not found and to copy the command
 
 ### Requirement: API key reminders
 The Manager SHALL show a tray reminder at most once a day per connection whose key expires within its reminder days or has expired.

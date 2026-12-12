@@ -25,7 +25,7 @@
 - [x] 4.1 Stdio host with the MCP SDK, stderr-only diagnostics, client name from `initialize`, tool errors as results; verify `ServerProtocolTests.Initialize_and_list_tools`, `ServerProtocolTests.Call_tool_uses_client_name_from_initialize`, `ServerProtocolTests.Tool_errors_are_results_not_protocol_errors`
 - [x] 4.2 Connection selection (default, case-insensitive, unknown → list); verify `ExecutorTests.Unknown_connection_lists_configured_ones`, `ExecutorTests.No_connection_configured_says_what_to_do`, `ExecutorTests.Missing_key_names_the_connection`, `ExecutorTests.Rejected_key_is_marked_and_never_echoed`
 - [x] 4.3 Tool list with connection names in the schema, write tools hidden until switched on; verify `ExecutorTests.Tool_list_names_connections_and_hides_write_tools_by_default`, `ExecutorTests.Write_tools_are_listed_once_triage_write_is_set_somewhere`
-- [ ] 4.4 `notifications/tools/list_changed` on file changes and on "reload" (`ToolListMonitor`); verify manual check: edit `permissions.json` while a client is connected and watch the tool list refresh – no automated test yet
+- [x] 4.4 `notifications/tools/list_changed` on file changes and on "reload" (`ToolListMonitor`); verify `SimulatorEndToEndTests.Edited_permissions_refresh_the_tool_list_of_a_connected_client`, `ServerProtocolTests.Reload_notifies_only_when_the_tool_list_changed`
 - [x] 4.5 `dtrack_list_connections`, `ping`; verify `ExecutorTests.System_tools_work_without_dependency_track`
 
 ## 5. Permissions, approvals, log
@@ -35,5 +35,5 @@
 - [x] 5.3 Blocked tools left out of the list or named in the description; verify `PermissionTests.Tool_blocked_globally_is_not_listed_and_not_sent_to_dependency_track`, `PermissionTests.Tool_blocked_for_a_node_names_it_in_its_description`
 - [x] 5.4 Ask → approval over the pipe, Manager missing → denied at once, pause; verify `PermissionTests.Ask_without_manager_is_denied_at_once`, `PermissionTests.Ask_approved_runs_and_the_request_names_the_path`, `PermissionTests.Ask_denied_says_so`, `PermissionTests.Paused_server_refuses_calls`, `ManagerTests.Server_registers_and_approval_round_trips`, `ManagerTests.Stop_and_resume_reach_the_servers`
 - [x] 5.5 Audit log with metadata only; verify `ExecutorTests.Audit_record_has_metadata_only`
-- [ ] 5.6 Audit retention of 30 days (`AuditLog.Cleanup` at server start); verify manual check: place an `audit-*.jsonl` older than 30 days in `logs\` and start the server – no automated test yet
+- [x] 5.6 Audit retention of 30 days (`AuditLog.Cleanup` at server start); verify `SimulatorEndToEndTests.Server_start_deletes_log_files_older_than_30_days`
 - [x] 5.7 CSV export of the log; verify `ManagerTests.Export_writes_the_filtered_rows`

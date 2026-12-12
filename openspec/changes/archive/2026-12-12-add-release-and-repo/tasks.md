@@ -24,5 +24,5 @@
 
 ## 5. Repository
 
-- [ ] 5.1 `build/Setup-Repository.ps1`: options, security features, ruleset "main protection", certificate "CN=DTrack MCP Manager" as secrets, `build/signing/DTrackMcp.cer`; verify `pwsh ./build/Setup-Repository.ps1 -VerifyOnly` reports no difference – open: not run yet (`build/signing/DTrackMcp.cer` does not exist)
+- [x] 5.1 `build/Setup-Repository.ps1`: options, security features, ruleset "main protection", certificate "CN=DTrack MCP Manager" as secrets, `build/signing/DTrackMcp.cer`; verify `pwsh ./build/Setup-Repository.ps1 -VerifyOnly` reports no difference (2026-12-12: "All settings as expected.")
 - [x] 5.2 No SonarQube leftovers in `build/` and `.github/`; verify `grep -rni sonar build .github` finds nothing

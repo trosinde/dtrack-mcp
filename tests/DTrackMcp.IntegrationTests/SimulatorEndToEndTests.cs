@@ -118,6 +118,37 @@ public sealed class SimulatorEndToEndTests
     }
 
     [Fact]
+    public async Task Edited_permissions_refresh_the_tool_list_of_a_connected_client()
+    {
+        var (sim, mcp) = await StartAsync(beforeStart: m => m.TestConnectionAsync("SIM"));
+        await using var _ = sim;
+        await using var __ = mcp;
+        Assert.DoesNotContain("dtrack_set_analysis", await mcp.ListToolsAsync());
+
+        // The CLI writes permissions.json while the client is connected.
+        await mcp.SetTriageWriteAsync("SIM", "Atlas / Alpha", "allowed");
+
+        await mcp.WaitForNotificationAsync("notifications/tools/list_changed");
+        Assert.Contains("dtrack_set_analysis", await mcp.ListToolsAsync());
+    }
+
+    [Fact]
+    public async Task Server_start_deletes_log_files_older_than_30_days()
+    {
+        await using var mcp = new McpProcess();
+        var logs = Directory.CreateDirectory(Path.Join(mcp.DataRoot, "logs")).FullName;
+        string LogFile(int daysAgo) => Path.Join(logs, $"audit-{DateTime.Now.AddDays(-daysAgo):yyyyMMdd}.jsonl");
+        var (old, recent) = (LogFile(32), LogFile(28));
+        await File.WriteAllTextAsync(old, "{}\n", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(recent, "{}\n", TestContext.Current.CancellationToken);
+
+        await mcp.StartAsync();
+
+        Assert.False(File.Exists(old));
+        Assert.True(File.Exists(recent));
+    }
+
+    [Fact]
     public async Task All_read_tools_against_the_sample_portfolio_send_only_GET()
     {
         var (sim, mcp) = await StartAsync();

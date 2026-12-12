@@ -23,7 +23,7 @@ Ask on “Atlas”.
 | `wizard-4-summary.png` | Setup wizard, step Summary | connection, product set up, changed mode, hidden product | [Connections and products](../04-connections-and-products.md) |
 | `connections.png` | Connections | PROD after a connection test: version, rights, audit trail | [Connections and products](../04-connections-and-products.md) |
 | `permissions.png` | Tools & permissions | product tree with placeholder, hidden release and overrides | [Connections and products](../04-connections-and-products.md), [Permissions and approvals](../06-permissions-and-approvals.md) |
-| `clients.png` | Clients | one card per client with status | [MCP clients](../05-mcp-clients.md) |
+| `clients.png` | Clients | one card per tool (Claude, GitHub Copilot, OpenCode) with CLI / Desktop toggle and status | [MCP clients](../05-mcp-clients.md) |
 | `tray.png` | Tray | tray menu beside the read approval window | [Permissions and approvals](../06-permissions-and-approvals.md), [Messages and troubleshooting](../09-messages-and-troubleshooting.md) |
 | `approval-read.png` | Approval window | a read: Findings set to Ask on Atlas / Beta | [Permissions and approvals](../06-permissions-and-approvals.md) |
 | `approval-copy.png` | Approval window | `dtrack_copy_analysis` from Alpha 3.1 to Alpha 3.2, Alpha 3.0 skipped | [Permissions and approvals](../06-permissions-and-approvals.md) |

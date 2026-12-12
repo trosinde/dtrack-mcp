@@ -70,10 +70,12 @@ Notes on the key:
 
 | Client | Setup in the Manager | Configuration |
 |---|---|---|
-| Claude Code | **Copy command** or **Run** | via the command `claude mcp add --scope user` |
+| Claude Code | **Run** or **Copy command** | via the command `claude mcp add --scope user` |
 | Claude Desktop | **Write to config** | `%APPDATA%\Claude\claude_desktop_config.json` |
-| VS Code / GitHub Copilot | **Write to config** (user file) | `%APPDATA%\Code\User\mcp.json` |
-| OpenCode in WSL2 | **Copy** (snippet with the WSL path) | `~/.config/opencode/opencode.json` inside WSL |
+| GitHub Copilot CLI | **Write to config** or **Copy command** | `%USERPROFILE%\.copilot\mcp-config.json` or the command `copilot mcp add` |
+| VS Code / GitHub Copilot | **User mcp.json** or **Workspace .vscode/mcp.json …** | `%APPDATA%\Code\User\mcp.json` or `.vscode\mcp.json` in the workspace |
+| OpenCode 1.x and 2.x | **Write to config**; in WSL **Copy JSON** or **Copy prompt** | `%USERPROFILE%\.config\opencode\opencode.jsonc` (or `opencode.json` if only that file exists); in WSL `~/.config/opencode/opencode.json` |
+| OpenCode Desktop | no configuration of its own | uses the configuration of the OpenCode server it connects to |
 
 The client must be installed. For Claude Code, the command `claude` must be on the search path so that **Run** works; otherwise copy the command. Details in [MCP clients](05-mcp-clients.md).
 

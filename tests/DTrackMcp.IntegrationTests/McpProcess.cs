@@ -142,6 +142,28 @@ public sealed class McpProcess : IAsyncDisposable
         return new ToolResult(result["isError"]?.GetValue<bool>() ?? false, text);
     }
 
+    /// <summary>Reads stdout until the server sends the notification <paramref name="method"/>; fails after the timeout.</summary>
+    public async Task WaitForNotificationAsync(string method, TimeSpan? timeout = null)
+    {
+        using var cts = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(20));
+        try
+        {
+            while (true)
+            {
+                var line = await _server!.StandardOutput.ReadLineAsync(cts.Token)
+                    ?? throw new EndOfStreamException($"dtrack-mcp ended. stderr:\n{Stderr}");
+                if (JsonNode.Parse(line)?["method"]?.GetValue<string>() == method)
+                {
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            Assert.Fail($"No {method} from dtrack-mcp in time. stderr:\n{Stderr}");
+        }
+    }
+
     private async Task SendAsync(JsonObject message)
     {
         await _server!.StandardInput.WriteLineAsync(message.ToJsonString());

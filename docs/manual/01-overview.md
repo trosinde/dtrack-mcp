@@ -2,7 +2,7 @@
 
 ## Purpose
 
-DTrack MCP Manager connects AI assistants such as Claude Code, Claude Desktop, OpenCode or VS Code with GitHub Copilot to OWASP Dependency-Track 5.x. The assistant can then research vulnerabilities across all products, read what is open in a release and – where you allow it – assess findings. Instead of clicking through Dependency-Track, you ask a question:
+DTrack MCP Manager connects AI assistants such as Claude Code, Claude Desktop, GitHub Copilot (CLI or VS Code) or OpenCode to OWASP Dependency-Track 5.x. The assistant can then research vulnerabilities across all products, read what is open in a release and – where you allow it – assess findings. Instead of clicking through Dependency-Track, you ask a question:
 
 > “Which products and releases contain CVE-2021-44228?” · “What is open in Alpha 3.2?” · “Copy the assessment of CVE-2021-44832 from Alpha 3.1 to all versions of Alpha.”
 

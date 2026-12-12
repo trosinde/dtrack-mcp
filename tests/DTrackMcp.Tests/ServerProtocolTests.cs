@@ -64,6 +64,25 @@ public sealed class ServerProtocolTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Reload_notifies_only_when_the_tool_list_changed()
+    {
+        var sent = 0;
+        using var monitor = new ToolListMonitor(_h.Executor, _h.Paths, _ =>
+        {
+            Interlocked.Increment(ref sent);
+            return Task.CompletedTask;
+        });
+
+        Assert.False(await monitor.CheckAsync(_cts.Token));
+        Assert.Equal(0, sent);
+
+        _h.SetMode(FakeDTrack.Alpha, Core.ToolGroup.TriageWrite, Core.Permissions.PermissionMode.Allowed);
+        monitor.Trigger(); // what "reload" from the Manager calls
+        await Eventually.True(() => Volatile.Read(ref sent) == 1);
+        Assert.False(await monitor.CheckAsync(_cts.Token));
+    }
+
+    [Fact]
     public async Task Initialize_and_list_tools()
     {
         await Initialize();

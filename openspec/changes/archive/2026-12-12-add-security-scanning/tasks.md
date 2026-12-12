@@ -19,4 +19,4 @@
       GitHub release"; SBOM in `SHA256SUMS.txt`
 - [x] 3.2 Asset check: `DTrackMcp-<v>-sbom.cdx.json` mandatory
 - [x] 3.3 Verify the same steps on a Windows runner in this pull request (temporary job, removed before review)
-- [ ] 3.4 Verify with the next release tag: asset present, hash in `SHA256SUMS.txt`, import into Dependency-Track works
+- [ ] 3.4 Verify with the next release tag: asset present, hash in `SHA256SUMS.txt`, import into Dependency-Track works – asset and hash checked with v0.1.4; the import is open (owner)

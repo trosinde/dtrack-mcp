@@ -2,7 +2,7 @@
 
 ## Update
 
-The installed version (`DTrackMcp-win-Setup.exe`) keeps itself up to date: at start the Manager checks the project's GitHub Releases for a newer version. The portable version has no updates.
+The installed version (`DTrackMcp-win-Setup.exe`) keeps itself up to date: at start and every six hours while it runs, the Manager checks the project's GitHub Releases for a newer version. A prerelease installation (for example 1.3.0-rc.1) also gets newer prereleases, a regular one only regular releases. Nothing is installed without your confirmation. The portable version has no updates.
 
 ### Update source
 
@@ -21,7 +21,7 @@ Without further setting the source is GitHub Releases of the project. To use ano
 | Network or local folder | `\\fileserver\releases\dtrackmcp` or `C:\Updates\DTrackMcp` |
 | Empty: updates off | `""` |
 
-A folder or web address must contain the Velopack release files that belong to every release (among others `RELEASES`, `releases.win.json` and the `.nupkg` packages). `"checkOnStart": false` turns off the automatic check at start. An `update.json` that is not valid JSON is ignored (defaults apply).
+A folder or web address must contain the Velopack release files that belong to every release (among others `RELEASES`, `releases.win.json` and the `.nupkg` packages). `"checkOnStart": false` turns off the automatic check at start and the six-hourly check. An `update.json` that is not valid JSON is ignored (defaults apply).
 
 After creating or changing `update.json`, exit the Manager (tray menu **Exit**) and start it again.
 
